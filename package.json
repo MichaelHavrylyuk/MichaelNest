@@ -1,7 +1,7 @@
 {
   "name": "michaelnest",
   "productName": "MichaelNest",
-  "version": "1.6.0-beta.1",
+  "version": "1.6.0-beta.2",
   "description": "Deep nesting for Laser and CNC",
   "private": true,
   "main": "main.js",
