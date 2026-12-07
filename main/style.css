@@ -1,6 +1,5 @@
-body,
 html {
-  /* Light theme variables */
+  color-scheme: light;
   --bg-primary: #f5f7f9;
   --bg-secondary: #fff;
   --text-primary: #404247;
@@ -19,7 +18,9 @@ html {
   --nest-bg: #404247;
   --progress-bg: #cdd8e0;
 
-  /* Default to light theme */
+  --invalid-bg: #f9d9d9;
+  --sheet-preview-bg: #fff;
+  --sheet-preview-stroke: #617bb5;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   margin: 0;
@@ -38,11 +39,15 @@ html {
 }
 
 /* Dark theme */
-body.dark-mode {
+html.dark-mode {
+  color-scheme: dark;
+  --invalid-bg: #472b30;
+  --sheet-preview-bg: #26334c;
+  --sheet-preview-stroke: #91ade6;
   --bg-primary: #1a1a1a;
   --bg-secondary: #2d2d2d;
   --text-primary: #ffffff;
-  --text-secondary: #818489;
+  --text-secondary: #b5bbc4;
   --border-color: #404040;
   --nav-bg: #000000;
   --button-primary: #1a98b8;
@@ -56,6 +61,10 @@ body.dark-mode {
   --message-bg: rgba(45, 45, 45, 0.9);
   --nest-bg: #1a1a1a;
   --progress-bg: #404040;
+}
+
+body {
+  margin: 0;
 }
 
 a {
@@ -132,10 +141,26 @@ h3 {
 
 #sidenav #home_tab {
   height: calc(var(--nav-width) - 0.625em);
-  background-image: url(img/logosmall.svg);
+  background-image: url(img/michaelnest.svg);
   background-repeat: no-repeat;
   background-size: 1.75em 1.75em;
   background-position: 50%;
+}
+
+#nest_tab {
+  position: relative;
+  background: url(img/start.svg) center / 1.25em no-repeat;
+}
+
+#nest_tab[data-running]::after {
+  content: "";
+  position: absolute;
+  right: 0.45em;
+  bottom: 0.45em;
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: #24c7ed;
 }
 
 #config_tab {
@@ -217,6 +242,13 @@ h3 {
   overflow: visible;
 }
 
+#nest-status {
+  color: #fff;
+  margin-left: 0.75em;
+  font-size: 0.85em;
+  list-style: none;
+}
+
 #nest .topnav .back {
   margin-left: auto;
   margin-right: 1em;
@@ -275,7 +307,7 @@ h3 {
 }
 
 .button.spinner {
-  background: #fff url(img/spin.svg) no-repeat;
+  background: var(--bg-secondary) url(img/spin.svg) no-repeat;
   background-size: 1.4em 1.4em;
   background-position: 1.8em 50%;
   padding-left: 3.7em;
@@ -315,14 +347,14 @@ h3 {
 }
 
 .button.code {
-  background: #fff url(img/code.svg) no-repeat;
+  background: var(--bg-secondary) url(img/code.svg) no-repeat;
   background-size: 1.2em 1.2em;
   background-position: 2em 50%;
   padding-left: 3.9em;
 }
 
 .button.config {
-  background: #fff url(img/settings.svg) no-repeat;
+  background: var(--bg-secondary) url(img/settings.svg) no-repeat;
   background-size: 1.2em 1.2em;
   background-position: 2em 50%;
   padding-left: 3.9em;
@@ -336,12 +368,12 @@ h3 {
 }
 
 .button.zoomin {
-  background: #fff url(img/zoomin.svg) no-repeat;
+  background: var(--bg-secondary) url(img/zoomin.svg) no-repeat;
   background-size: 1.5em 1.5em;
 }
 
 .button.zoomout {
-  background: #fff url(img/zoomout.svg) no-repeat;
+  background: var(--bg-secondary) url(img/zoomout.svg) no-repeat;
   background-size: 1.5em 1.5em;
 }
 
@@ -489,7 +521,7 @@ ul.dropdown li:hover {
 
 #config dl dd {
   width: 100%;
-  color: #7b879e;
+  color: var(--input-text);
   background-color: var(--bg-secondary);
   position: relative;
   min-height: 2em;
@@ -558,12 +590,12 @@ ul.dropdown li:hover {
 #config input:invalid,
 #config input:out-of-range {
   border-color: hsl(0, 50%, 50%);
-  background: hsl(0, 50%, 90%);
+  background: var(--invalid-bg);
 }
 
 #config input[type="text"]:focus,
 #config input[type="number"]:focus {
-  background-color: #f4f7f9;
+  background-color: var(--bg-primary);
   border-color: #26a9e0;
 }
 
@@ -749,18 +781,18 @@ ul.dropdown li:hover {
 }
 
 /* Fix for dark mode input visibility in non-active rows */
-body.dark-mode #parts table tbody tr:not(.active) td input[type="text"],
-body.dark-mode #parts table tbody tr:not(.active) td input[type="number"] {
+html.dark-mode #parts table tbody tr:not(.active) td input[type="text"],
+html.dark-mode #parts table tbody tr:not(.active) td input[type="number"] {
   color: var(--text-primary);
 }
 
-body.dark-mode #parts table tbody tr.active td input {
+html.dark-mode #parts table tbody tr.active td input {
   color: #fff;
 }
 
 /* Improved focus styles for both active and non-active rows in dark mode */
-body.dark-mode #parts table tbody tr td input[type="text"]:focus,
-body.dark-mode #parts table tbody tr td input[type="number"]:focus {
+html.dark-mode #parts table tbody tr td input[type="text"]:focus,
+html.dark-mode #parts table tbody tr td input[type="number"]:focus {
   background-color: var(--input-bg);
   color: var(--text-primary);
   border: 1px solid var(--button-primary);
@@ -878,17 +910,17 @@ body.dark-mode #parts table tbody tr td input[type="number"]:focus {
   height: 2em;
   line-height: 2em;
   padding: 0 0.5em;
-  background-color: #fff;
-  border: 2px solid #c1ccd3;
+  background-color: var(--input-bg);
+  border: 2px solid var(--input-border);
   border-radius: 3px;
-  color: #7b879e;
+  color: var(--input-text);
   margin: 0 0.2em;
 }
 
 #sheetdialog input:out-of-range,
 #sheetdialog input.error {
   border-color: hsl(0, 50%, 50%);
-  background: hsl(0, 50%, 90%);
+  background: var(--invalid-bg);
 }
 
 /* imports */
@@ -918,10 +950,6 @@ body.dark-mode #parts table tbody tr td input[type="number"]:focus {
   color: whitesmoke;
 }
 
-.dark-mode #importsnav li {
-  color: #404247;
-}
-
 #importsnav li:first-child {
   border-top-left-radius: 5px;
   margin-left: 0.8em;
@@ -932,13 +960,13 @@ body.dark-mode #parts table tbody tr td input[type="number"]:focus {
 }
 
 #importsnav li:hover {
-  background-color: #b8c3c9;
-  border-color: #b8c3c9;
+  background-color: var(--table-hover);
+  border-color: var(--border-color);
 }
 
 #importsnav li.active {
-  background-color: #f5f7f9;
-  border-color: #e4e8ed;
+  background-color: var(--bg-primary);
+  border-color: var(--border-color);
 }
 
 #importsnav li .close {
@@ -1124,33 +1152,9 @@ body.dark-mode #parts table tbody tr td input[type="number"]:focus {
   font-weight: bold;
 }
 
-/* nest slide in */
-#main,
-#nest {
-  position: absolute;
-  display: block;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  transition: left 0.2s;
-}
-
 #main {
-  left: 100%;
-}
-
-#main.active {
-  left: 0;
-}
-
-#nest {
-  left: -100%;
-  background-color: #404247;
-}
-
-#nest.active {
-  left: 0;
+  position: absolute;
+  inset: 0;
 }
 
 /* nest page */
@@ -1612,15 +1616,12 @@ li.progress svg .bar {
   color: var(--text-primary);
 }
 /* SVG styles for dark mode */
-body.dark-mode #parts table svg * {
+html.dark-mode #parts table svg * {
   stroke: var(--text-primary) !important;
 }
-body.dark-mode #bins svg * {
-  fill: #4a5a8d !important;
-  stroke: #3a4a7d !important;
-}
-body.dark-mode #nestdisplay svg * {
-  stroke: var(--text-primary);
+html.dark-mode #bins svg * {
+  fill: var(--sheet-preview-bg) !important;
+  stroke: var(--sheet-preview-stroke) !important;
 }
 /* Navigation */
 #sidenav {
@@ -1651,7 +1652,7 @@ body.dark-mode #nestdisplay svg * {
 #messagewrapper {
   background-image: linear-gradient(
     to right top,
-    rgba(var(--bg-primary), 0),
+    transparent,
     var(--message-bg)
   );
 }
@@ -1756,22 +1757,15 @@ textarea:focus {
   background-color: #3774a3;
 }
 
-body.dark-mode .unit-label {
-  color: var(--text-primary);
-}
-body.dark-mode #configform dl.formgroup * {
-  color: var(--text-secondary);
-  background-color: var(--bg-secondary);
-}
-/* body.dark-mode #home * {
-  color: var(--text-secondary);
-} */
-
-body.dark-mode #home .topnav li.button {
+html.dark-mode .unit-label {
   color: var(--text-primary);
 }
 
-body.dark-mode #home .topnav li.button.disabled {
+html.dark-mode #home .topnav li.button {
+  color: var(--text-primary);
+}
+
+html.dark-mode #home .topnav li.button.disabled {
   color: var(--text-secondary);
 }
 
@@ -1781,7 +1775,7 @@ body.dark-mode #home .topnav li.button.disabled {
 }
 
 #parts .button:hover {
-  background-color: #c6bda3;
+  background-color: var(--button-hover);
 }
 
 #parts .button:active {
@@ -1801,7 +1795,7 @@ body.dark-mode #home .topnav li.button.disabled {
 
 #presetSelect {
   padding: 5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--input-border);
   border-radius: 3px;
   height: 32px;
 }
@@ -1829,7 +1823,7 @@ body.dark-mode #home .topnav li.button.disabled {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
-body.dark-mode .modal-content {
+html.dark-mode .modal-content {
   background-color: #2d2d2d;
   color: #e6e6e6;
 }
@@ -1848,8 +1842,8 @@ body.dark-mode .modal-content {
   text-decoration: none;
 }
 
-body.dark-mode .close:hover,
-body.dark-mode .close:focus {
+html.dark-mode .close:hover,
+html.dark-mode .close:focus {
   color: #fff;
 }
 
@@ -1858,11 +1852,11 @@ body.dark-mode .close:focus {
   padding: 8px;
   margin: 10px 0 15px;
   box-sizing: border-box;
-  border: 1px solid #ccc;
+  border: 1px solid var(--input-border);
   border-radius: 3px;
 }
 
-body.dark-mode #presetName {
+html.dark-mode #presetName {
   background-color: #3d3d3d;
   color: #e6e6e6;
   border-color: #555;
@@ -1879,4 +1873,34 @@ body.dark-mode #presetName {
 /* Prevent interaction while modal is shown */
 .modal-open {
   overflow: hidden;
+}
+
+html.dark-mode #nest .topnav,
+html.dark-mode #nest .topnav .back {
+  background-color: var(--bg-secondary);
+}
+
+html.dark-mode #importsnav li .close:hover {
+  background-color: #cf4728;
+}
+
+html.dark-mode .zoomtools a {
+  background-image: none;
+}
+
+html.dark-mode .zoomtools a::before {
+  content: "";
+  width: 0.9em;
+  height: 0.9em;
+  background-color: var(--text-primary);
+  mask: var(--zoom-icon) center / contain no-repeat;
+}
+
+.zoomtools .zoomin { --zoom-icon: url(img/plus.svg); }
+.zoomtools .zoomout { --zoom-icon: url(img/minus.svg); }
+.zoomtools .zoomreset { --zoom-icon: url(img/reset.svg); }
+
+html.dark-mode :focus-visible {
+  outline: 2px solid #53c9e8;
+  outline-offset: 2px;
 }

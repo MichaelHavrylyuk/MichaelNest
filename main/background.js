@@ -1,5 +1,5 @@
 /*!
- * Deepnest Background Worker - 2D Nesting Placement Algorithm
+ * MichaelNest Background Worker - 2D Nesting Placement Algorithm
  *
  * This module runs in a background Electron process and handles the computationally
  * intensive task of placing 2D parts (polygons) onto sheets with minimal waste.
@@ -51,8 +51,13 @@ window.onload = function () {
     window.fq = new FileQueue(500);
   */
   window.db = new NfpCache();
+  let cacheEpoch;
 
   ipcRenderer.on('background-start', (event, data) => {
+    if (cacheEpoch !== data.cacheEpoch) {
+      window.db = new NfpCache();
+      cacheEpoch = data.cacheEpoch;
+    }
     // Always answer, even on error: the main window sends the next job only after a
     // response, so a silent throw here used to freeze the whole nest.
     function fail(err) {
@@ -245,12 +250,6 @@ window.onload = function () {
 
     // run the placement synchronously
     function sync() {
-      //console.log('starting synchronous calculations', Object.keys(window.nfpCache).length);
-      // console.log('in sync');
-      var c = window.db.getStats();
-      // console.log('nfp cached:', c);
-      // console.log()
-      ipcRenderer.send('test', [data.sheets, parts, data.config, index]);
       var placement = placeParts(data.sheets, parts, data.config, index);
 
       placement.index = data.index;
@@ -1938,7 +1937,6 @@ function placeParts(sheets, parts, config, nestindex) {
 
   // there were parts that couldn't be placed
   // scale this value high - we really want to get all the parts in, even at the cost of opening new sheets
-  console.log('UNPLACED PARTS', parts.length, 'of', totalnum);
   for (let i = 0; i < parts.length; i++) {
     // console.log(`Fitness before unplaced penalty: ${fitness}`);
     // Massive penalty multiplier of 100,000,000 ensures unplaced parts severely degrade fitness
@@ -1953,10 +1951,7 @@ function placeParts(sheets, parts, config, nestindex) {
   // send finish progress signal
   ipcRenderer.send('background-progress', { index: nestindex, progress: -1 });
 
-  console.log('WATCH', allplacements);
-
   const utilisation = totalusablesheetarea > 0 ? (totalplacedarea / totalusablesheetarea) * 100 : 0;
-  console.log(`Utilisation of the sheet(s): ${utilisation.toFixed(2)}%`);
 
   return { placements: allplacements, fitness: fitness, area: totalplacedarea, totalarea: totalusablesheetarea, mergedLength: totalMerged, utilisation: utilisation };
 }

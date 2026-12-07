@@ -24,7 +24,14 @@ var config = {
   overlapTolerance: 0.0001,
 };
 
-export class DeepNest {
+// Search-only changes keep completed layouts comparable. Others can change
+// their geometry or fitness, so those layouts and the NFP cache are invalidated.
+const layoutSettings = [
+  "spacing", "curveTolerance", "simplify", "rotations", "placementType", "mergeLines", "timeRatio",
+];
+const searchSettings = ["populationSize", "mutationRate"];
+
+export class MichaelNest {
   constructor(eventEmitter) {
     var svg = null;
 
@@ -37,7 +44,11 @@ export class DeepNest {
     this.parts = [];
 
     // a pure polygonal representation of parts that lives only during the nesting step
-    this.partsTree = [];
+    this.nestParts = [];
+    this.cacheEpoch = 0;
+    this.nextJobId = 0;
+    this.pendingJobId = null;
+    this.onWorkerResponse = null;
 
     this.working = false;
 
@@ -569,10 +580,6 @@ export class DeepNest {
       endpointTolerance: c.endpointTolerance,
     });
 
-    //nfpCache = {};
-    //binPolygon = null;
-    this.GA = null;
-
     return config;
   };
 
@@ -1019,27 +1026,14 @@ export class DeepNest {
     return newtree;
   };
 
-  // progressCallback is called when progress is made
-  // displayCallback is called when a new placement has been made
-  start(p, d) {
-    this.progressCallback = p;
-    this.displayCallback = d;
-
-    var parts = [];
-
-    /*while(this.nests.length > 0){
-      this.nests.pop();
-    }*/
-
-    // send only bare essentials through ipc
-    for (var i = 0; i < this.parts.length; i++) {
-      parts.push({
-        quantity: this.parts[i].quantity,
-        sheet: this.parts[i].sheet,
-        polygontree: this.cloneTree(this.parts[i].polygontree),
-        filename: this.parts[i].filename,
-      });
-    }
+  prepareParts() {
+    // Clone before offsetting: a settings change must start from unoffset geometry.
+    const parts = this.nestParts.map((part) => ({
+      quantity: part.quantity,
+      sheet: part.sheet,
+      polygontree: this.cloneTree(part.polygontree),
+      filename: part.filename,
+    }));
 
     for (var i = 0; i < parts.length; i++) {
       if (parts[i].sheet) {
@@ -1102,29 +1096,48 @@ export class DeepNest {
       }
     }
 
-    var self = this;
+    return parts;
+  }
+
+  start(p, d) {
+    if (this.working) return;
+    this.progressCallback = p;
+    this.displayCallback = d;
+    // Source indices in worker results refer to this snapshot, not the editable Parts tab.
+    this.nestParts = this.parts.map((part) => ({
+      ...part,
+      polygontree: this.cloneTree(part.polygontree),
+      svgelements: [...part.svgelements],
+    }));
+    let parts = this.prepareParts();
+    let appliedConfig = { ...config };
+    this.cacheEpoch++;
     this.working = true;
 
-    if (!this.workerTimer) {
-      this.workerTimer = setInterval(function () {
-        self.launchWorkers.call(
-          self,
-          parts,
-          config,
-          this.progressCallback,
-          this.displayCallback
-        );
-        //progressCallback(progress);
-      }, 100);
-    }
-
-    this.eventEmitter.on("background-response", (event, payload) => {
-      this.eventEmitter.send("setPlacements", payload);
-      console.log("ipc response", payload);
-      if (!this.GA) {
-        // user might have quit while we're away
-        return;
+    const dispatchNext = () => {
+      this.workerTimer = null;
+      // Let the in-flight evaluation finish under its original settings.
+      if (!this.working || this.pendingJobId !== null) return;
+      const layoutChanged = layoutSettings.some((key) => config[key] !== appliedConfig[key]);
+      const searchChanged = searchSettings.some((key) => config[key] !== appliedConfig[key]);
+      if (layoutChanged || searchChanged) {
+        this.GA = null;
+        appliedConfig = { ...config };
+        if (layoutChanged) {
+          parts = this.prepareParts();
+          this.cacheEpoch++;
+          this.nests.length = 0;
+          this.displayCallback?.();
+        }
       }
+      this.launchWorkers(parts, appliedConfig, this.progressCallback, this.displayCallback);
+    };
+
+    this.onWorkerResponse = (event, payload) => {
+      if (!this.working || !this.GA || payload.jobId !== this.pendingJobId) return;
+      this.pendingJobId = null;
+      // Yield to the UI between jobs, but don't wait for a polling tick.
+      this.workerTimer = setTimeout(dispatchNext, payload.error ? 100 : 0);
       if (payload.error) {
         console.error("Nest evaluation failed:", payload.error);
         this.GA.population[payload.index].processing = false;
@@ -1139,7 +1152,7 @@ export class DeepNest {
       if (this.nests.some((n) => n.fitness === payload.fitness)) {
         return; // the GA re-evaluates equal layouts; list each one once
       }
-      const limit = process.env.DEEPNEST_LONGLIST ? 100 : 10;
+      const limit = process.env.MICHAELNEST_LONGLIST ? 100 : 10;
       let at = this.nests.findIndex((n) => n.fitness > payload.fitness);
       if (at < 0) at = this.nests.length;
       if (at >= limit) {
@@ -1152,7 +1165,9 @@ export class DeepNest {
       if (this.displayCallback) {
         this.displayCallback(at === 0);
       }
-    });
+    };
+    this.eventEmitter.on("background-response", this.onWorkerResponse);
+    this.workerTimer = setTimeout(dispatchNext, 0);
   };
 
   padNumber(n, width, z) {
@@ -1285,8 +1300,11 @@ export class DeepNest {
           filenames[j] = filename;
         }
 
+        this.pendingJobId = ++this.nextJobId;
         this.eventEmitter.send("background-start", {
           index: i,
+          jobId: this.pendingJobId,
+          cacheEpoch: this.cacheEpoch,
           sheets: sheets,
           sheetids: sheetids,
           sheetsources: sheetsources,
@@ -1482,13 +1500,18 @@ export class DeepNest {
 
   stop() {
     this.working = false;
+    this.pendingJobId = null;
+    if (this.onWorkerResponse) {
+      this.eventEmitter.removeListener("background-response", this.onWorkerResponse);
+      this.onWorkerResponse = null;
+    }
     if (this.GA && this.GA.population && this.GA.population.length > 0) {
       this.GA.population.forEach(function (i) {
         i.processing = false;
       });
     }
     if (this.workerTimer) {
-      clearInterval(this.workerTimer);
+      clearTimeout(this.workerTimer);
       this.workerTimer = null;
     }
   };

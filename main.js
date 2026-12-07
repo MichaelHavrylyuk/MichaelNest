@@ -1,14 +1,18 @@
-const { app, ipcMain, BrowserWindow, screen, shell, crashReporter  } = require("electron");
+const { app, ipcMain, BrowserWindow, screen, shell, nativeTheme, crashReporter  } = require("electron");
 const remote = require("@electron/remote/main");
 const fs = require("graceful-fs");
 const path = require("path");
 const os = require("os");
 const url = require("url");
-const { loadPresets, savePreset, deletePreset } = require("./presets");
-const NotificationService = require('./notification-service');
 require("events").EventEmitter.defaultMaxListeners = 30;
 
 app.on('render-process-gone', (event, webContents, details) => { console.error('Render process gone:', event, webContents, details); });
+
+nativeTheme.themeSource = "dark";
+ipcMain.on("set-theme", (event, theme) => {
+  if (event.sender !== mainWindow?.webContents) return;
+  if (theme === "dark" || theme === "light") nativeTheme.themeSource = theme;
+});
 
 remote.initialize();
 
@@ -16,57 +20,32 @@ app.commandLine.appendSwitch("--enable-precise-memory-info");
 crashReporter.start({ uploadToServer : false });
 console.log(crashReporter.getLastCrashReport());
 
-/*
-// main menu for mac
-const template = [
-{
-    label: 'Deepnest',
-    submenu: [
-      {
-        role: 'about'
-      },
-      {
-        type: 'separator'
-      },
-      {
-        role: 'services',
-        submenu: []
-      },
-      {
-        type: 'separator'
-      },
-      {
-        role: 'hide'
-      },
-      {
-        role: 'hideothers'
-      },
-      {
-        role: 'unhide'
-      },
-      {
-        type: 'separator'
-      },
-      {
-        role: 'quit'
-      }
-    ]
-  }
-];
-
-const menu = Menu.buildFromTemplate(template);
-Menu.setApplicationMenu(menu);
-*/
-
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
 let mainWindow = null;
-let notificationWindow = null;
 var backgroundWindows = [];
-const notificationService = new NotificationService();
+let winCount = 0;
 
 // single instance
 const gotTheLock = app.requestSingleInstanceLock();
+
+// Copy only user settings and presets from the previous app name, without
+// overwriting a MichaelNest profile or touching a custom --user-data-dir.
+if (gotTheLock && !app.commandLine.hasSwitch("user-data-dir")) {
+  const userData = app.getPath("userData");
+  const legacyData = path.join(app.getPath("appData"), "deepnest");
+  for (const file of ["settings.json", "presets.json"]) {
+    const source = path.join(legacyData, file);
+    if (!fs.existsSync(source)) continue;
+    try {
+      fs.mkdirSync(userData, { recursive: true });
+      fs.copyFileSync(source, path.join(userData, file), fs.constants.COPYFILE_EXCL);
+    } catch (error) {
+      if (error.code !== "EEXIST") console.warn(`Could not migrate ${file}:`, error);
+    }
+  }
+}
+const { loadPresets, savePreset, deletePreset } = require("./presets");
 
 if (!gotTheLock) {
   app.quit();
@@ -96,6 +75,7 @@ function createMainWindow() {
     width: Math.ceil(width * 0.9),
     height: Math.ceil(height * 0.9),
     frame: !frameless,
+    backgroundColor: "#1a1a1a",
     show: false,
     webPreferences: {
       contextIsolation: false,
@@ -124,7 +104,7 @@ function createMainWindow() {
   mainWindow.setMenu(null);
 
   // Open the DevTools.
-  if (process.env["deepnest_debug"] === "1")
+  if (process.env["MICHAELNEST_DEBUG"] === "1")
     mainWindow.webContents.openDevTools();
 
   // Emitted when the window is closed.
@@ -145,109 +125,6 @@ function createMainWindow() {
     fs.mkdirSync(global.NEST_DIRECTORY);
 }
 
-function createNotificationWindow(notification) {
-  if (notificationWindow) {
-    notificationWindow.close();
-  }
-
-  const { width, height } = screen.getPrimaryDisplay().workAreaSize;
-  
-  notificationWindow = new BrowserWindow({
-    width: 750,
-    height: 500,
-    parent: mainWindow,
-    // NOTE: deliberately NOT `alwaysOnTop`/`type: "notification"`. Those forced
-    // the notification above every window on the OS (and, on some Linux WMs,
-    // kept re-raising it over other applications). `modal` + `parent` already
-    // keeps it above deepnest's own window without hijacking the whole desktop.
-    center: true,
-    maximizable: false,
-    minimizable: false,
-    resizable: false,
-    modal: true,
-    show: false,
-    // Remote content (deepnest.net feed, GitHub release notes): no Node, sandboxed.
-    webPreferences: {
-      preload: path.join(__dirname, "main/notification-preload.js"),
-      contextIsolation: true,
-      sandbox: true,
-      nodeIntegration: false,
-    }
-  });
-
-  // Links open in the system browser, https only; the window itself never navigates.
-  const openHttps = (target) => {
-    if (/^https:\/\//i.test(target)) shell.openExternal(target);
-  };
-  notificationWindow.webContents.setWindowOpenHandler((details) => {
-    openHttps(details.url);
-    return { action: 'deny' }
-  })
-  notificationWindow.webContents.on("will-navigate", (event, target) => {
-    event.preventDefault();
-    openHttps(target);
-  });
-
-  notificationWindow.loadURL(
-    url.format({
-      pathname: path.join(__dirname, "./main/notification.html"),
-      protocol: "file:",
-      slashes: true
-    })
-  );
-
-  notificationWindow.setMenu(null);
-  // Open the DevTools.
-  if (process.env["deepnest_debug"] === "1")
-    notificationWindow.webContents.openDevTools();
-
-  // Capture a local reference: a previously-closed notification window emits
-  // its "closed" event asynchronously (after a new one may already exist), so
-  // nulling the shared `notificationWindow` unconditionally could clobber the
-  // current window and make `.show()` throw on null. Guard against that.
-  const win = notificationWindow;
-  win.once("ready-to-show", () => {
-    win.show();
-  });
-
-  win.on("closed", () => {
-    if (notificationWindow === win) notificationWindow = null;
-  });
-
-  // Store the notification data for access by the renderer
-  notificationWindow.notificationData = notification;
-}
-
-// Whether the user has opted in to product/update notifications. Defaults to
-// ON; only a config with `showNotifications === false` disables it. When off we
-// never fetch deepnest.net/app_notifications.json, so the app stays fully offline
-// for notifications. `configPath` is a module-scope const defined below; this is
-// only ever called at runtime (post-startup), so it is initialised by then.
-function notificationsEnabled() {
-  try {
-    if (fs.existsSync(configPath)) {
-      const cfg = JSON.parse(fs.readFileSync(configPath).toString());
-      return cfg.showNotifications !== false;
-    }
-  } catch (err) {
-    console.error("Could not read notification setting, defaulting to on:", err);
-  }
-  return true;
-}
-
-async function runNotificationCheck() {
-  if (!notificationsEnabled()) {
-    return;
-  }
-  const notification = await notificationService.checkForNotifications();
-  if (notification) {
-    createNotificationWindow(notification);
-  }
-}
-
-
-let winCount = 0;
-
 function createBackgroundWindows() {
   //busyWindows = [];
   // used to have 8, now just 1 background window
@@ -264,7 +141,7 @@ function createBackgroundWindows() {
 
     remote.enable(back.webContents);
 
-    if (process.env["deepnest_debug"] === "1") back.webContents.openDevTools();
+    if (process.env["MICHAELNEST_DEBUG"] === "1") back.webContents.openDevTools();
 
     back.loadURL(
       url.format({
@@ -287,7 +164,7 @@ function createBackgroundWindows() {
       if (details.reason === "clean-exit" || details.reason === "killed" || !backgroundWindows.includes(back)) return;
       // Fail the job it was running and start a fresh worker, so the nest can go on.
       if (back.isBusy && mainWindow) {
-        mainWindow.webContents.send("background-response", { index: back.jobIndex, error: "background worker stopped: " + details.reason });
+        mainWindow.webContents.send("background-response", { index: back.jobIndex, jobId: back.jobId, error: "background worker stopped: " + details.reason });
       }
       backgroundWindows[backgroundWindows.indexOf(back)] = null;
       if (!back.isDestroyed()) back.destroy();
@@ -308,15 +185,6 @@ app.on("ready", () => {
     started = true;
     mainWindow.show();
     createBackgroundWindows();
-    
-    // Check for notifications after a short delay to ensure the app is fully loaded
-    setTimeout(async () => {
-      runNotificationCheck();
-    }, 3000); // 3 seconds
-
-    setInterval(async () => {
-      runNotificationCheck();
-    }, 30*60*1000); // every 30 minutes
   };
   mainWindow.once("ready-to-show", start);
   // Fallback: ready-to-show never fires while Playwright records video (its screencast keeps
@@ -354,18 +222,18 @@ app.on("before-quit", function () {
 //ipcMain.on('background-start', (event, payload) => backgroundWindows[0].webContents.send('background-start', payload));
 
 ipcMain.on("background-start", function (event, payload) {
-  console.log("starting background!");
   for (var i = 0; i < backgroundWindows.length; i++) {
     if (backgroundWindows[i] && !backgroundWindows[i].isBusy) {
       backgroundWindows[i].isBusy = true;
       backgroundWindows[i].jobIndex = payload.index;
+      backgroundWindows[i].jobId = payload.jobId;
       backgroundWindows[i].webContents.send("background-start", payload);
       return;
     }
   }
   // No worker free (e.g. still starting after Stop): fail the job instead of dropping it,
   // otherwise the renderer waits for its answer forever.
-  event.sender.send("background-response", { index: payload.index, error: "no background worker available" });
+  event.sender.send("background-response", { index: payload.index, jobId: payload.jobId, error: "no background worker available" });
 });
 
 ipcMain.on("background-response", function (event, payload) {
@@ -373,7 +241,7 @@ ipcMain.on("background-response", function (event, payload) {
     // todo: hack to fix errors on app closing - should instead close workers when window is closed
     try {
       if (backgroundWindows[i].webContents == event.sender) {
-        mainWindow.webContents.send("background-response", payload);
+        mainWindow.webContents.send("background-response", { ...payload, jobId: backgroundWindows[i].jobId });
         backgroundWindows[i].isBusy = false;
         break;
       }
@@ -425,14 +293,6 @@ ipcMain.on("purchase-success", function (event) {
   mainWindow.webContents.send("purchase-success");
 });
 
-ipcMain.on("setPlacements", (event, payload) => {
-  global.exportedPlacements = payload;
-});
-
-ipcMain.on("test", (event, payload) => {
-  global.test = payload;
-});
-
 ipcMain.handle("load-presets", () => {
   return loadPresets();
 });
@@ -443,35 +303,4 @@ ipcMain.handle("save-preset", (event, name, config) => {
 
 ipcMain.handle("delete-preset", (event, name) => {
   deletePreset(name);
-});
-
-// Handle notification window events
-ipcMain.on('get-notification-data', (event) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  if (win && win.notificationData) {
-    event.reply('notification-data', {
-      title: win.notificationData.title,
-      content: win.notificationData.content
-    });
-  }
-});
-
-ipcMain.on('close-notification', async (event) => {
-  const win = BrowserWindow.fromWebContents(event.sender);
-  if (win && win.notificationData && win.notificationData.markAsSeen) {
-    win.notificationData.markAsSeen();
-  }
-  
-  // Close the current notification window
-  if (win) {
-    win.close();
-  }
-  
-  // Check for additional notifications and show them if they exist
-  setTimeout(async () => {
-    const nextNotification = await notificationService.checkForNotifications();
-    if (nextNotification) {
-      createNotificationWindow(nextNotification);
-    }
-  }, 500); // Small delay to ensure clean transition
 });

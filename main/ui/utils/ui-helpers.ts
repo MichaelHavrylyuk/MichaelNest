@@ -1,5 +1,5 @@
 /**
- * UI helper functions for DeepNest
+ * UI helper functions for MichaelNest
  * Provides message display, function throttling, and time formatting utilities
  */
 

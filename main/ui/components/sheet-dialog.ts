@@ -5,7 +5,7 @@
  */
 
 import type {
-  DeepNestInstance,
+  MichaelNestInstance,
   ConfigObject,
   RactiveInstance,
   PartsViewData,
@@ -68,8 +68,8 @@ export type UpdatePartsCallback = () => void;
  * Options for SheetDialog initialization
  */
 export interface SheetDialogOptions {
-  /** DeepNest instance for importing the sheet */
-  deepNest: DeepNestInstance;
+  /** MichaelNest instance for importing the sheet */
+  michaelNest: MichaelNestInstance;
   /** Configuration object for units and scale */
   config: ConfigObject;
   /** Ractive instance for updating the parts list */
@@ -85,8 +85,8 @@ export interface SheetDialogOptions {
  * Manages the add sheet dialog for creating rectangular sheets (bins)
  */
 export class SheetDialogService {
-  /** DeepNest instance */
-  private deepNest: DeepNestInstance;
+  /** MichaelNest instance */
+  private michaelNest: MichaelNestInstance;
 
   /** Configuration object */
   private config: ConfigObject;
@@ -108,7 +108,7 @@ export class SheetDialogService {
    * @param options - Configuration options
    */
   constructor(options: SheetDialogOptions) {
-    this.deepNest = options.deepNest;
+    this.michaelNest = options.michaelNest;
     this.config = options.config;
 
     if (options.ractive) {
@@ -257,7 +257,7 @@ export class SheetDialogService {
     const svgString = this.createSheetSvg(svgWidth, svgHeight);
 
     // Import the SVG as a sheet
-    const parts = this.deepNest.importsvg(null, null, svgString);
+    const parts = this.michaelNest.importsvg(null, null, svgString);
     if (parts.length > 0) {
       const sheet = parts[0];
       sheet.sheet = true;
@@ -398,7 +398,7 @@ export function createSheetDialogService(
  * Initialize sheet dialog with a simple functional API
  * For use cases where a full service instance is not needed
  *
- * @param deepNest - DeepNest instance
+ * @param michaelNest - MichaelNest instance
  * @param config - Configuration object
  * @param ractive - Optional Ractive instance for parts list
  * @param resizeCallback - Optional resize callback
@@ -407,7 +407,7 @@ export function createSheetDialogService(
  * @example
  * // Simple initialization
  * const sheetDialog = initializeSheetDialog(
- *   window.DeepNest,
+ *   window.MichaelNest,
  *   window.config,
  *   ractive,
  *   () => resize()
@@ -420,13 +420,13 @@ export function createSheetDialogService(
  * sheetDialog.addSheet(300, 200); // 300x200 in current units
  */
 export function initializeSheetDialog(
-  deepNest: DeepNestInstance,
+  michaelNest: MichaelNestInstance,
   config: ConfigObject,
   ractive?: RactiveInstance<PartsViewData>,
   resizeCallback?: ResizeCallback
 ): SheetDialogService {
   const service = new SheetDialogService({
-    deepNest,
+    michaelNest,
     config,
     ractive,
     resizeCallback,

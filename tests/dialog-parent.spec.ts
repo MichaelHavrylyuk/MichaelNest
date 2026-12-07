@@ -7,10 +7,10 @@ import path from "path";
 // click on the window hides the dialog behind it (GNOME/Wayland) and the Import
 // button keeps spinning until the user finds the dialog again.
 test("Import dialog is attached to the main window", async () => {
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],

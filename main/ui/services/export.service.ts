@@ -6,7 +6,7 @@
 
 import type {
   UIConfig,
-  DeepNestInstance,
+  MichaelNestInstance,
   SelectableNestingResult,
   Part,
   SvgParserInstance,
@@ -154,7 +154,7 @@ const JSON_FILE_FILTERS: FileFilter[] = [
 /**
  * Export Service class
  * Handles export operations for nesting results to various formats
- * Follows the pattern from main/deepnest.js ES6 class structure
+ * Follows the pattern from main/michaelnest.js ES6 class structure
  */
 export class ExportService {
   /** Electron dialog for file save dialogs */
@@ -175,8 +175,8 @@ export class ExportService {
   /** Configuration getter */
   private config: ConfigGetter | null = null;
 
-  /** DeepNest instance for accessing parts and nests */
-  private deepNest: DeepNestInstance | null = null;
+  /** MichaelNest instance for accessing parts and nests */
+  private michaelNest: MichaelNestInstance | null = null;
 
   /** SvgParser instance for line merging operations */
   private svgParser: SvgParserInstance | null = null;
@@ -198,7 +198,7 @@ export class ExportService {
     httpClient?: HttpClient;
     FormData?: FormDataConstructor;
     config?: ConfigGetter;
-    deepNest?: DeepNestInstance;
+    michaelNest?: MichaelNestInstance;
     svgParser?: SvgParserInstance;
     exportButton?: ExportButtonElement;
   }) {
@@ -209,7 +209,7 @@ export class ExportService {
       this.httpClient = options.httpClient || null;
       this.FormData = options.FormData || null;
       this.config = options.config || null;
-      this.deepNest = options.deepNest || null;
+      this.michaelNest = options.michaelNest || null;
       this.svgParser = options.svgParser || null;
       this.exportButton = options.exportButton || null;
     }
@@ -264,11 +264,11 @@ export class ExportService {
   }
 
   /**
-   * Set the DeepNest instance
-   * @param deepNest - DeepNest instance for accessing parts and nests
+   * Set the MichaelNest instance
+   * @param michaelNest - MichaelNest instance for accessing parts and nests
    */
-  setDeepNest(deepNest: DeepNestInstance): void {
-    this.deepNest = deepNest;
+  setMichaelNest(michaelNest: MichaelNestInstance): void {
+    this.michaelNest = michaelNest;
   }
 
   /**
@@ -305,11 +305,11 @@ export class ExportService {
    * @returns Selected nesting result or null if none selected
    */
   private getSelectedNest(): SelectableNestingResult | null {
-    if (!this.deepNest) {
+    if (!this.michaelNest) {
       return null;
     }
 
-    const selected = this.deepNest.nests.filter((n) => n.selected);
+    const selected = this.michaelNest.nests.filter((n) => n.selected);
     if (selected.length === 0) {
       return null;
     }
@@ -336,7 +336,7 @@ export class ExportService {
    * @returns True if export was successful
    */
   exportToJson(): boolean {
-    if (!this.remote || !this.fs || !this.deepNest) {
+    if (!this.remote || !this.fs || !this.michaelNest) {
       return false;
     }
 
@@ -345,7 +345,8 @@ export class ExportService {
       return false;
     }
 
-    const filePath = nestDirectory + "exports.json";
+    const path = require("node:path") as typeof import("node:path");
+    const filePath = path.join(nestDirectory, "exports.json");
 
     const selected = this.getSelectedNest();
     if (!selected) {
@@ -353,7 +354,12 @@ export class ExportService {
     }
 
     const fileData = JSON.stringify(selected);
-    this.fs.writeFileSync(filePath, fileData);
+    try {
+      this.fs.writeFileSync(filePath, fileData);
+    } catch (error) {
+      message(`Could not save the best nest: ${String(error)}`, true);
+      return false;
+    }
 
     return true;
   }
@@ -370,7 +376,7 @@ export class ExportService {
     }
 
     let fileName = this.dialog.showSaveDialogSync({
-      title: "Export deepnest JSON",
+      title: "Export MichaelNest JSON",
       filters: JSON_FILE_FILTERS,
     });
 
@@ -403,7 +409,7 @@ export class ExportService {
     }
 
     let fileName = this.dialog.showSaveDialogSync({
-      title: "Export deepnest SVG",
+      title: "Export MichaelNest SVG",
       filters: SVG_FILE_FILTERS,
     });
 
@@ -440,7 +446,7 @@ export class ExportService {
       return null;
     }
     const svg = this.buildSvgExport(nest); // true size, no DXF unit scaling
-    // The converter skips outlines without a stroke; deepnest draws parts with CSS
+    // The converter skips outlines without a stroke; MichaelNest draws parts with CSS
     svg.setAttribute("stroke", "#000000");
     const dxfExportScale = Number(this.config?.getSync("dxfExportScale")) || 1; // units per inch
 
@@ -449,7 +455,7 @@ export class ExportService {
       "file",
       Buffer.from(new XMLSerializer().serializeToString(svg)),
       {
-        filename: "deepnest.svg",
+        filename: "MichaelNest.svg",
         contentType: "image/svg+xml",
       },
     );
@@ -500,7 +506,7 @@ export class ExportService {
 
     const formData = new this.FormData!();
     formData.append("fileUpload", Buffer.from(svgContent), {
-      filename: "deepnest.svg",
+      filename: "MichaelNest.svg",
       contentType: "image/svg+xml",
     });
     formData.append("format", "dxf");
@@ -523,7 +529,7 @@ export class ExportService {
     }
 
     let fileName = this.dialog.showSaveDialogSync({
-      title: "Export deepnest DXF",
+      title: "Export MichaelNest DXF",
       filters: DXF_FILE_FILTERS,
     });
 
@@ -561,7 +567,7 @@ export class ExportService {
       if (body.includes('"error"') && body.includes('"error_id"')) {
         const jsonErr = JSON.parse(body) as { error_id: string };
         message(
-          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/deepnest-next/deepnest`,
+          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/MichaelNest-next/MichaelNest`,
           true,
         );
         return false;
@@ -580,12 +586,12 @@ export class ExportService {
       ) {
         const jsonErr = JSON.parse(errorData) as { error_id: string };
         message(
-          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/deepnest-next/deepnest`,
+          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/MichaelNest-next/MichaelNest`,
           true,
         );
       } else {
         message(
-          `Could not contact file conversion server: ${JSON.stringify(err)}<br>Please use this code to open an issue on github.com/deepnest-next/deepnest`,
+          `Could not contact file conversion server: ${JSON.stringify(err)}<br>Please use this code to open an issue on github.com/MichaelNest-next/MichaelNest`,
           true,
         );
       }
@@ -606,7 +612,7 @@ export class ExportService {
     }
 
     let fileName = this.dialog.showSaveDialogSync({
-      title: "Export deepnest PLT",
+      title: "Export MichaelNest PLT",
       filters: PLT_FILE_FILTERS,
     });
 
@@ -742,8 +748,8 @@ export class ExportService {
     nestResult: SelectableNestingResult,
     options: ExportOptions = {},
   ): SVGSVGElement {
-    if (!this.deepNest || !this.config) {
-      throw new Error("DeepNest or config not available");
+    if (!this.michaelNest || !this.config) {
+      throw new Error("MichaelNest or config not available");
     }
 
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -751,7 +757,7 @@ export class ExportService {
     let svgHeight = 0;
     let sheetNumber = 0;
 
-    const parts = this.deepNest.parts;
+    const parts = this.michaelNest.nestParts;
     const exportWithSheetBoundaries = !!this.config.getSync(
       "exportWithSheetBoundboarders",
     );

@@ -41,10 +41,10 @@ for (const { file, parts, imported, everyResult } of cases)
     for (const rotations of [4, 360]) {
       test(`Exact fit ${file} on ${imported ? "its own sheet" : "1000 x 1000 mm"} (simplify ${simplify}, ${rotations} rotations)`, async () => {
         test.setTimeout(120_000);
-        const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+        const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
         await writeFile(
           path.join(userData, "settings.json"),
-          JSON.stringify({ showNotifications: false }),
+          JSON.stringify({}),
         );
         const app = await electron.launch({
           args: ["main.js", `--user-data-dir=${userData}`],
@@ -63,13 +63,13 @@ for (const { file, parts, imported, everyResult } of cases)
             .locator('#config input[data-config="simplify"]')
             .setChecked(simplify);
           await expect
-            .poll(() => win.evaluate(() => window.DeepNest.config().simplify))
+            .poll(() => win.evaluate(() => window.MichaelNest.config().simplify))
             .toBe(simplify);
           const rot = win.locator('#config input[data-config="rotations"]');
           await rot.fill(String(rotations));
           await rot.blur();
           await expect
-            .poll(() => win.evaluate(() => window.DeepNest.config().rotations))
+            .poll(() => win.evaluate(() => window.MichaelNest.config().rotations))
             .toBe(rotations);
           await win.locator("#home_tab").click();
 
@@ -88,7 +88,7 @@ for (const { file, parts, imported, everyResult } of cases)
           if (imported) {
             await expect(win.locator("#parts tbody tr")).toHaveCount(parts + 1);
             const sheetRow = await win.evaluate(() => {
-              const all = window.DeepNest.parts;
+              const all = window.MichaelNest.parts;
               const area = (i: number) =>
                 all[i].bounds.width * all[i].bounds.height;
               let best = 0;
@@ -130,8 +130,8 @@ for (const { file, parts, imported, everyResult } of cases)
             const scale = 1e6;
             const toPath = (pts: { x: number; y: number }[]) =>
               pts.map((p) => new C.IntPoint(p.x * scale, p.y * scale));
-            const all = window.DeepNest.parts;
-            return (window.DeepNest.nests as NestingResult[]).map((nest) => {
+            const all = window.MichaelNest.parts;
+            return (window.MichaelNest.nests as NestingResult[]).map((nest) => {
               let placed = 0;
               let outside = 0;
               for (const s of nest.placements) {

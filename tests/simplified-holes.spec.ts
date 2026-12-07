@@ -11,10 +11,10 @@ import path from "path";
 // could then overlap the part around it.
 test("A simplified hole does not cover the part's material", async () => {
   test.setTimeout(120_000);
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -48,7 +48,7 @@ test("A simplified hole does not cover the part's material", async () => {
     await win.click("id=startnest");
     // The simplified copies exist once the genetic algorithm has its first population.
     await win.waitForFunction(
-      () => !!(window.DeepNest as unknown as { GA?: unknown }).GA,
+      () => !!(window.MichaelNest as unknown as { GA?: unknown }).GA,
       undefined,
       { timeout: 60_000 },
     );
@@ -58,7 +58,7 @@ test("A simplified hole does not cover the part's material", async () => {
       type Tree = Point[] & { children?: Tree[]; source: number };
       const w = window as unknown as {
         ClipperLib: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-        DeepNest: {
+        MichaelNest: {
           parts: { polygontree: Tree }[];
           GA: { population: { placement: Tree[] }[] };
         };
@@ -91,8 +91,8 @@ test("A simplified hole does not cover the part's material", async () => {
         scale /
         scale;
 
-      const simplified = w.DeepNest.GA.population[0].placement[0];
-      const real = w.DeepNest.parts[simplified.source].polygontree;
+      const simplified = w.MichaelNest.GA.population[0].placement[0];
+      const real = w.MichaelNest.parts[simplified.source].polygontree;
       const material = clip(
         C.ClipType.ctDifference,
         [solid(real)],

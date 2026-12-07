@@ -2,7 +2,7 @@
 # the graphify git hooks and graphify-mesh. graphify already skips lockfiles,
 # node_modules/, dist/, build/, target/, .idea/, .cache/ and graphify-out/.
 
-# --- deepnest-next workspace base ---
+# --- MichaelNest-next workspace base ---
 graphify-out/
 
 # Agent / editor tooling (generated or vendored instructions, not project content)
@@ -49,7 +49,7 @@ LICENSE
 LICENSE.*
 LICENSES/
 
-# --- deepnest specific ---
+# --- MichaelNest specific ---
 main/font/
 main/util/_unused/
 icons/

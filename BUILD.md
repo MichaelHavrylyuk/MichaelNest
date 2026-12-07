@@ -28,7 +28,7 @@ brew install boost
 ### LINUX
 
 Have a look in the workflow file:
-https://github.com/deepnest-next/deepnest/blob/main/.github/workflows/build.yml#L28
+[Release workflow](.github/workflows/build_release.yml)
 
 - gcc
 - clang
@@ -43,8 +43,8 @@ https://github.com/deepnest-next/deepnest/blob/main/.github/workflows/build.yml#
 ## Building
 
 ```sh
-git clone https://github.com/deepnest-next/deepnest
-cd deepnest
+git clone https://github.com/MichaelHavrylyuk/MichaelNest
+cd MichaelNest
 npm install
 npm run build
 npm run start
@@ -130,4 +130,4 @@ To publish a release or a pre-release (beta), see [RELEASE.md](RELEASE.md). To b
 
 ## Debugging
 
-If the environment variable "deepnest_debug" has a value of "1", deepnest will open the browser dev tools (debugger/inspector).
+If the environment variable "MICHAELNEST_DEBUG" has a value of "1", MichaelNest will open the browser dev tools (debugger/inspector).

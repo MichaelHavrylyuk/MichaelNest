@@ -10,10 +10,10 @@ import { NestingResult } from "../index";
 test("Nest with 360 rotations", async () => {
   test.setTimeout(180_000);
   // Fresh profile, notifications off (see index.spec.ts for why).
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -34,7 +34,7 @@ test("Nest with 360 rotations", async () => {
       expect(
         await rotations.evaluate((el: HTMLInputElement) => el.checkValidity()),
       ).toBe(true);
-      expect(await win.evaluate(() => window.DeepNest.config().rotations)).toBe(
+      expect(await win.evaluate(() => window.MichaelNest.config().rotations)).toBe(
         360,
       );
       await win.locator("#home_tab").click();
@@ -74,7 +74,7 @@ test("Nest with 360 rotations", async () => {
       .poll(
         () =>
           win.evaluate(() =>
-            (window.DeepNest.nests as NestingResult[]).some((n) =>
+            (window.MichaelNest.nests as NestingResult[]).some((n) =>
               n.placements.some((p) =>
                 p.sheetplacements.some((s) => s.rotation % 90 !== 0),
               ),

@@ -7,7 +7,7 @@
 import type {
   Part,
   Bounds,
-  DeepNestInstance,
+  MichaelNestInstance,
   ConfigObject,
   SelectableNestingResult,
   SheetPlacementWithMerged,
@@ -124,8 +124,8 @@ const CSS_CLASSES = {
  * Options for NestView initialization
  */
 export interface NestViewOptions {
-  /** DeepNest instance for accessing nests and parts */
-  deepNest: DeepNestInstance;
+  /** MichaelNest instance for accessing nests and parts */
+  michaelNest: MichaelNestInstance;
   /** Configuration object */
   config: ConfigObject;
 }
@@ -135,8 +135,8 @@ export interface NestViewOptions {
  * Manages the Ractive-based nest display with selection and visualization
  */
 export class NestViewService {
-  /** DeepNest instance */
-  private deepNest: DeepNestInstance;
+  /** MichaelNest instance */
+  private michaelNest: MichaelNestInstance;
 
   /** Configuration object */
   private config: ConfigObject;
@@ -158,7 +158,7 @@ export class NestViewService {
    * @param options - Configuration options
    */
   constructor(options: NestViewOptions) {
-    this.deepNest = options.deepNest;
+    this.michaelNest = options.michaelNest;
     this.config = options.config;
   }
 
@@ -219,8 +219,8 @@ export class NestViewService {
         svg.appendChild(group);
         groupElement = getElement<SVGGElement>(`#sheet${s.sheetid}`);
 
-        if (groupElement && this.deepNest.parts[s.sheet]) {
-          this.deepNest.parts[s.sheet].svgelements.forEach((e) => {
+        if (groupElement && this.michaelNest.nestParts[s.sheet]) {
+          this.michaelNest.nestParts[s.sheet].svgelements.forEach((e) => {
             const node = e.cloneNode(false) as SVGElement;
             node.setAttribute("stroke", "#ffffff");
             node.setAttribute("fill", "none");
@@ -240,7 +240,7 @@ export class NestViewService {
         `${CSS_CLASSES.SHEET} ${CSS_CLASSES.ACTIVE}`,
       );
 
-      const sheetBounds: Bounds = this.deepNest.parts[s.sheet].bounds;
+      const sheetBounds: Bounds = this.michaelNest.nestParts[s.sheet].bounds;
       groupElement.setAttribute(
         "transform",
         createTranslate(-sheetBounds.x, svgHeight - sheetBounds.y),
@@ -252,7 +252,7 @@ export class NestViewService {
       s.sheetplacements.forEach((p: SheetPlacementWithMerged) => {
         let partElement = getElement<SVGGElement>(`#part${p.id}`);
         if (!partElement) {
-          const part: Part = this.deepNest.parts[p.source];
+          const part: Part = this.michaelNest.nestParts[p.source];
           const partGroup = createSvgElement("g");
           partGroup.setAttribute("id", `part${p.id}`);
 
@@ -261,7 +261,7 @@ export class NestViewService {
             if (index === 0) {
               // Translucent fill in the part's list colour: overlapping parts
               // show up as a brighter area, at any zoom level.
-              const hue = 360 * (p.source / this.deepNest.parts.length);
+              const hue = 360 * (p.source / this.michaelNest.nestParts.length);
               node.setAttribute("fill", `hsl(${hue}, 100%, 80%)`);
               node.setAttribute("fill-opacity", "0.3");
             } else {
@@ -436,7 +436,7 @@ export class NestViewService {
    * Initialize the Ractive instance for nest view
    */
   private initializeRactive(): void {
-    const deepNest = this.deepNest;
+    const michaelNest = this.michaelNest;
     const config = this.config;
 
     // Create main Ractive instance
@@ -444,7 +444,7 @@ export class NestViewService {
       el: SELECTORS.NEST_CONTENT,
       template: SELECTORS.NEST_TEMPLATE,
       data: {
-        nests: deepNest.nests,
+        nests: michaelNest.nests,
         getSelected: function (this: {
           get: (key: string) => SelectableNestingResult[];
         }): SelectableNestingResult[] {
@@ -462,7 +462,7 @@ export class NestViewService {
           return sources;
         },
         getColorBySource: function (id: number): string {
-          return `hsl(${360 * (id / deepNest.parts.length)}, 100%, 80%)`;
+          return `hsl(${360 * (id / michaelNest.nestParts.length)}, 100%, 80%)`;
         },
         getPartsPlaced: function (this: {
           get: (key: string) => SelectableNestingResult[];
@@ -485,9 +485,9 @@ export class NestViewService {
           }
 
           let total = 0;
-          for (let i = 0; i < deepNest.parts.length; i++) {
-            if (!deepNest.parts[i].sheet) {
-              total += deepNest.parts[i].quantity;
+          for (let i = 0; i < michaelNest.nestParts.length; i++) {
+            if (!michaelNest.nestParts[i].sheet) {
+              total += michaelNest.nestParts[i].quantity;
             }
           }
 
@@ -535,7 +535,7 @@ export class NestViewService {
       return;
     }
 
-    const deepNest = this.deepNest;
+    const michaelNest = this.michaelNest;
 
     // Handle nest selection
     this.ractive.on(
@@ -544,8 +544,8 @@ export class NestViewService {
         const n = args[0] as SelectableNestingResult;
 
         // Deselect all nests
-        for (let i = 0; i < deepNest.nests.length; i++) {
-          deepNest.nests[i].selected = false;
+        for (let i = 0; i < michaelNest.nests.length; i++) {
+          michaelNest.nests[i].selected = false;
         }
 
         // Select this nest
@@ -625,22 +625,22 @@ export function createNestViewService(
  * Initialize nest view with a simple functional API
  * For use cases where a full service instance is not needed
  *
- * @param deepNest - DeepNest instance
+ * @param michaelNest - MichaelNest instance
  * @param config - Configuration object
  * @returns The initialized NestViewService instance
  *
  * @example
  * // Simple initialization
- * const nestView = initializeNestView(window.DeepNest, window.config);
+ * const nestView = initializeNestView(window.MichaelNest, window.config);
  *
  * // Later, display a nest
  * nestView.displayNest(selectedNest);
  */
 export function initializeNestView(
-  deepNest: DeepNestInstance,
+  michaelNest: MichaelNestInstance,
   config: ConfigObject,
 ): NestViewService {
-  const service = new NestViewService({ deepNest, config });
+  const service = new NestViewService({ michaelNest, config });
   service.initialize();
   return service;
 }

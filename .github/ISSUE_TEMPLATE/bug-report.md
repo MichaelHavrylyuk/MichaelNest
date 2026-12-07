@@ -11,7 +11,7 @@ assignees: 'Dexus'
 
 For Questions, Support, Ideas, please use:
 
-https://github.com/deepnest-next/deepnest/discussions
+https://github.com/MichaelHavrylyuk/MichaelNest/issues
 -->
 
 **Describe the bug**
@@ -47,5 +47,5 @@ Add any other context about the problem here.
 
 **DEBUG information**
 
-Open a new shell within the deepnest app folder.
-Set a temporary environment `deepnest_debug=1` on windowns you can type: `$env:deepnest_debug=1` on mac and linux `export deepnest_debug=1` this should open 2 debug windows when you start now the `deepnest-v*.*.*` binary within the shell. Please provide the content from the shell and also the content from the `console` tab of the debug windows. please note, the debug windows for the background will go if you press `stop` on the deepnest nesting gui.
+Open a new shell within the MichaelNest app folder.
+Set a temporary environment `MICHAELNEST_DEBUG=1` on windowns you can type: `$env:MICHAELNEST_DEBUG=1` on mac and linux `export MICHAELNEST_DEBUG=1` this should open 2 debug windows when you start now the `michaelnest-v*.*.*` binary within the shell. Please provide the content from the shell and also the content from the `console` tab of the debug windows. please note, the debug windows for the background will go if you press `stop` on the MichaelNest nesting gui.

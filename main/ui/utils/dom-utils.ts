@@ -1,5 +1,5 @@
 /**
- * DOM manipulation utilities for DeepNest
+ * DOM manipulation utilities for MichaelNest
  * Provides type-safe helpers for common DOM operations including
  * element selection, creation, class manipulation, and SVG handling.
  */

@@ -19,7 +19,7 @@ import {
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import path from "path";
-import { DeepNestConfig, NestingResult } from "../index";
+import { MichaelNestConfig, NestingResult } from "../index";
 
 // !process.env.CI && test.use({ launchOptions: { slowMo: 500 } });
 
@@ -38,12 +38,12 @@ test("Nest", async ({}, testInfo) => {
   }
 
   // Fresh profile with product notifications off: otherwise the app fetches the live
-  // deepnest.net feed at startup and, whenever a notification is published, opens it as
+  // MichaelNest.net feed at startup and, whenever a notification is published, opens it as
   // a *modal* over the main window, which blocks every click below.
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const electronApp = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -119,10 +119,10 @@ test("Nest", async ({}, testInfo) => {
     const config = await mainWindow.evaluate(() => {
       return window.config.getSync();
     });
-    const deepNestConfig = await mainWindow.evaluate(() => {
-      return window.DeepNest.config();
+    const michaelNestConfig = await mainWindow.evaluate(() => {
+      return window.MichaelNest.config();
     });
-    const sharedConfig: Partial<DeepNestConfig> = {
+    const sharedConfig: Partial<MichaelNestConfig> = {
       curveTolerance: 0.72,
       mergeLines: true,
       mutationRate: 10,
@@ -143,7 +143,7 @@ test("Nest", async ({}, testInfo) => {
       endpointTolerance: 0.36,
       units: "mm",
     });
-    expect(deepNestConfig).toMatchObject({
+    expect(michaelNestConfig).toMatchObject({
       ...sharedConfig,
       clipperScale: 10000000,
     });
@@ -229,7 +229,7 @@ test("Nest", async ({}, testInfo) => {
   await test.step("Attachments", async () => {
     const svg = await downloadSvg();
     const data = (): Promise<NestingResult[]> =>
-      mainWindow.evaluate(() => window.DeepNest.nests);
+      mainWindow.evaluate(() => window.MichaelNest.nests);
 
     await testInfo.attach("nesting.svg", {
       body: svg,

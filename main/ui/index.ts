@@ -1,6 +1,6 @@
 /**
  * Main UI Entry Point
- * Orchestrates initialization of all UI modules for DeepNest
+ * Orchestrates initialization of all UI modules for MichaelNest
  * This file replaces the monolithic page.js with modular TypeScript components
  */
 
@@ -8,7 +8,7 @@
 import type {
   UIConfig,
   ConfigObject,
-  DeepNestInstance,
+  MichaelNestInstance,
   SvgParserInstance,
   RactiveInstance,
   NestViewData,
@@ -102,10 +102,10 @@ declare const interact: (selector: string) => {
 declare function require(module: string): unknown;
 
 /**
- * Global DeepNest instance (set by deepnest.js)
- * Access via getDeepNest() helper to get proper typing
+ * Global MichaelNest instance (set by michaelnest.js)
+ * Access via getMichaelNest() helper to get proper typing
  */
-declare let DeepNest: DeepNestInstance;
+declare let MichaelNest: MichaelNestInstance;
 
 /**
  * Global SvgParser instance
@@ -113,10 +113,10 @@ declare let DeepNest: DeepNestInstance;
 declare let SvgParser: SvgParserInstance;
 
 /**
- * Get the DeepNest global with proper typing
+ * Get the MichaelNest global with proper typing
  */
-function getDeepNest(): DeepNestInstance {
-  return DeepNest;
+function getMichaelNest(): MichaelNestInstance {
+  return MichaelNest;
 }
 
 /**
@@ -393,9 +393,9 @@ function initializePresetModal(): void {
             configService.setSync("id_token", tempId);
           }
 
-          // Update UI and notify DeepNest
+          // Update UI and notify MichaelNest
           const cfgValues = configService.getSync() as unknown as ConfigResult;
-          getDeepNest().config(cfgValues);
+          getMichaelNest().config(cfgValues);
           updateForm(cfgValues);
 
           message("Preset loaded successfully!");
@@ -492,7 +492,7 @@ function initializeConfigForm(): void {
       // Update config
       configService.setSync(key, val as UIConfig[typeof key]);
       const cfgValues = configService.getSync() as unknown as ConfigResult;
-      getDeepNest().config(cfgValues);
+      getMichaelNest().config(cfgValues);
       updateForm(cfgValues);
 
       // Remove spinner
@@ -551,7 +551,7 @@ function initializeConfigForm(): void {
       }
 
       const cfgValues = configService.getSync() as unknown as ConfigResult;
-      getDeepNest().config(cfgValues);
+      getMichaelNest().config(cfgValues);
       updateForm(cfgValues);
 
       return false;
@@ -574,10 +574,11 @@ function initializeBackgroundProgress(): void {
   ipcRenderer.on(
     IPC_CHANNELS.BACKGROUND_PROGRESS,
     (_event: unknown, ...args: unknown[]) => {
+      if (!nestingService.isWorking()) return;
       const p = args[0] as NestingProgress;
       const bar = getElement<HTMLElement>("#progressbar");
       if (bar) {
-        const progress = p.progress;
+        const progress = Math.max(0, p.progress);
         const style = `width: ${parseInt(String(progress * 100))}%${progress < 0.01 ? "; transition: none" : ""}`;
         bar.setAttribute("style", style);
       }
@@ -706,9 +707,9 @@ async function initializeServices(): Promise<void> {
   // Create preset service
   presetService = createPresetService(ipcRenderer);
 
-  // Get config values and configure DeepNest
+  // Get config values and configure MichaelNest
   const cfgValues = configService.getSync() as unknown as ConfigResult;
-  getDeepNest().config(cfgValues);
+  getMichaelNest().config(cfgValues);
   updateForm(cfgValues);
 }
 
@@ -722,7 +723,7 @@ function initializeComponents(): void {
 
   // Initialize parts view
   partsViewService = createPartsViewService({
-    deepNest: getDeepNest(),
+    michaelNest: getMichaelNest(),
     config: configService as unknown as ConfigObject,
     resizeCallback: resize,
   });
@@ -730,7 +731,7 @@ function initializeComponents(): void {
 
   // Initialize nest view
   nestViewService = createNestViewService({
-    deepNest: getDeepNest(),
+    michaelNest: getMichaelNest(),
     config: configService as unknown as ConfigObject,
   });
   nestViewService.initialize();
@@ -746,7 +747,7 @@ function initializeComponents(): void {
 
   // Initialize sheet dialog
   sheetDialogService = createSheetDialogService({
-    deepNest: getDeepNest(),
+    michaelNest: getMichaelNest(),
     config: configService as unknown as ConfigObject,
     // Use updatePartsCallback instead of ractive to avoid type conflicts
     updatePartsCallback: () => partsViewService.update(),
@@ -798,7 +799,7 @@ function initializeComponents(): void {
         key?: K,
       ) => K extends keyof UIConfig ? UIConfig[K] : UIConfig;
     },
-    deepNest: getDeepNest(),
+    michaelNest: getMichaelNest(),
     ractive:
       partsViewService.getRactive() as unknown as RactiveInstance<PartsViewData>,
     attachSortCallback: () => partsViewService.attachSort(),
@@ -841,7 +842,7 @@ function initializeComponents(): void {
         key?: K,
       ) => K extends keyof UIConfig ? UIConfig[K] : UIConfig;
     },
-    deepNest: getDeepNest(),
+    michaelNest: getMichaelNest(),
     svgParser: getSvgParser(),
     // Note: exportButton set separately after initialization via setExportButton
   });
@@ -867,10 +868,11 @@ function initializeComponents(): void {
     ipcRenderer: ipcRenderer as unknown as {
       send: (channel: string, ...args: unknown[]) => void;
     },
-    deepNest: getDeepNest(),
+    michaelNest: getMichaelNest(),
     // Note: nestRactive set separately to avoid type conflicts
     displayNestFn: nestViewService.getDisplayNestCallback(),
     saveJsonFn: () => exportService.exportToJson(),
+    switchToTab: (page) => navigationService.switchToTab(page),
   });
 
   // Set nestRactive separately to avoid type conflicts

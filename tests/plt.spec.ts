@@ -43,13 +43,13 @@ test("the HPGL generator's own checks pass", () => {
 
 test("PLT export: a nested part comes out at true size, outlines closed", async ({}, testInfo) => {
   test.setTimeout(120_000);
-  const dir = await mkdtemp(path.join(tmpdir(), "deepnest-plt-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "MichaelNest-plt-"));
   const userData = path.join(dir, "profile");
   await mkdir(userData, { recursive: true });
   await writeFile(
     path.join(userData, "settings.json"),
     JSON.stringify({
-      showNotifications: false,
+
       exportWithSheetBoundboarders: true,
     }),
   );

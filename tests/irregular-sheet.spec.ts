@@ -12,10 +12,10 @@ for (const simplify of [false, true])
   for (const rotations of [4, 360]) {
     test(`Irregular sheet keeps parts inside (simplify ${simplify}, ${rotations} rotations)`, async () => {
       test.setTimeout(120_000);
-      const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+      const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
       await writeFile(
         path.join(userData, "settings.json"),
-        JSON.stringify({ showNotifications: false }),
+        JSON.stringify({}),
       );
       const app = await electron.launch({
         args: ["main.js", `--user-data-dir=${userData}`],
@@ -33,13 +33,13 @@ for (const simplify of [false, true])
           .locator('#config input[data-config="simplify"]')
           .setChecked(simplify);
         await expect
-          .poll(() => win.evaluate(() => window.DeepNest.config().simplify))
+          .poll(() => win.evaluate(() => window.MichaelNest.config().simplify))
           .toBe(simplify);
         const rot = win.locator('#config input[data-config="rotations"]');
         await rot.fill(String(rotations));
         await rot.blur();
         await expect
-          .poll(() => win.evaluate(() => window.DeepNest.config().rotations))
+          .poll(() => win.evaluate(() => window.MichaelNest.config().rotations))
           .toBe(rotations);
         await win.locator("#home_tab").click();
 
@@ -63,7 +63,7 @@ for (const simplify of [false, true])
         await expect(win.locator("#parts tbody tr")).toHaveCount(3);
         // The sheet is the part with the largest bounds.
         const sheetRow = await win.evaluate(() => {
-          const parts = window.DeepNest.parts;
+          const parts = window.MichaelNest.parts;
           let best = 0;
           parts.forEach((p, i) => {
             if (p.bounds.height > parts[best].bounds.height) best = i;
@@ -84,7 +84,7 @@ for (const simplify of [false, true])
         ).toPass({ timeout: 90_000 });
         // Let the GA produce several results; every one of them is checked below.
         await expect
-          .poll(() => win.evaluate(() => window.DeepNest.nests.length), {
+          .poll(() => win.evaluate(() => window.MichaelNest.nests.length), {
             timeout: 60_000,
           })
           .toBeGreaterThan(3);
@@ -99,9 +99,9 @@ for (const simplify of [false, true])
           const scale = 1e6;
           const toPath = (pts: { x: number; y: number }[]) =>
             pts.map((p) => new C.IntPoint(p.x * scale, p.y * scale));
-          const parts = window.DeepNest.parts;
+          const parts = window.MichaelNest.parts;
           const result: number[] = [];
-          for (const nest of window.DeepNest.nests as NestingResult[]) {
+          for (const nest of window.MichaelNest.nests as NestingResult[]) {
             for (const s of nest.placements) {
               const sheet = toPath(parts[s.sheet].polygontree);
               for (const p of s.sheetplacements) {

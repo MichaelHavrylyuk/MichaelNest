@@ -37,13 +37,13 @@ for (const server of ["current", "old"] as const)
     await new Promise<void>((r) => mock.listen(0, "127.0.0.1", r));
     const port = (mock.address() as AddressInfo).port;
 
-    const dir = await mkdtemp(path.join(tmpdir(), "deepnest-dxf-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "MichaelNest-dxf-"));
     const userData = path.join(dir, "profile");
     await mkdir(userData, { recursive: true });
     await writeFile(
       path.join(userData, "settings.json"),
       JSON.stringify({
-        showNotifications: false,
+
         conversionServer: `http://127.0.0.1:${port}/convert`,
         dxfExportScale: 1, // DXF export units: inches
       }),

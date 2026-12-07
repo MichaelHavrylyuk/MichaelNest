@@ -7,7 +7,7 @@
 import type {
   UIConfig,
   Part,
-  DeepNestInstance,
+  MichaelNestInstance,
   RactiveInstance,
   PartsViewData,
 } from "../types/index.js";
@@ -153,7 +153,7 @@ const FILE_FILTERS: FileFilter[] = [
 /**
  * Import Service class
  * Handles file import operations with support for SVG and conversion of other formats
- * Follows the pattern from main/deepnest.js ES6 class structure
+ * Follows the pattern from main/michaelnest.js ES6 class structure
  */
 export class ImportService {
   /** Electron dialog for file selection */
@@ -180,8 +180,8 @@ export class ImportService {
   /** Configuration getter */
   private config: ConfigGetter | null = null;
 
-  /** DeepNest instance for importing parts */
-  private deepNest: DeepNestInstance | null = null;
+  /** MichaelNest instance for importing parts */
+  private michaelNest: MichaelNestInstance | null = null;
 
   /** Ractive instance for updating UI */
   private ractive: RactiveInstance<PartsViewData> | null = null;
@@ -211,7 +211,7 @@ export class ImportService {
     FormData?: FormDataConstructor;
     svgPreProcessor?: SvgPreProcessor;
     config?: ConfigGetter;
-    deepNest?: DeepNestInstance;
+    michaelNest?: MichaelNestInstance;
     ractive?: RactiveInstance<PartsViewData>;
     attachSortCallback?: () => void;
     applyZoomCallback?: () => void;
@@ -226,7 +226,7 @@ export class ImportService {
       this.FormData = options.FormData || null;
       this.svgPreProcessor = options.svgPreProcessor || null;
       this.config = options.config || null;
-      this.deepNest = options.deepNest || null;
+      this.michaelNest = options.michaelNest || null;
       this.ractive = options.ractive || null;
       this.attachSortCallback = options.attachSortCallback || null;
       this.applyZoomCallback = options.applyZoomCallback || null;
@@ -299,11 +299,11 @@ export class ImportService {
   }
 
   /**
-   * Set the DeepNest instance
-   * @param deepNest - DeepNest instance for importing parts
+   * Set the MichaelNest instance
+   * @param michaelNest - MichaelNest instance for importing parts
    */
-  setDeepNest(deepNest: DeepNestInstance): void {
-    this.deepNest = deepNest;
+  setMichaelNest(michaelNest: MichaelNestInstance): void {
+    this.michaelNest = michaelNest;
   }
 
   /**
@@ -535,7 +535,7 @@ export class ImportService {
       if (body.includes('"error"') && body.includes('"error_id"')) {
         const jsonErr = JSON.parse(body) as { error_id: string };
         message(
-          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/deepnest-next/deepnest`,
+          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/MichaelNest-next/MichaelNest`,
           true,
         );
         return;
@@ -564,12 +564,12 @@ export class ImportService {
       ) {
         const jsonErr = JSON.parse(errorData) as { error_id: string };
         message(
-          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/deepnest-next/deepnest`,
+          `There was an Error while converting: ${jsonErr.error_id}<br>Please use this code to open an issue on github.com/MichaelNest-next/MichaelNest`,
           true,
         );
       } else {
         message(
-          `Could not contact file conversion server: ${JSON.stringify(err)}<br>Please use this code to open an issue on github.com/deepnest-next/deepnest`,
+          `Could not contact file conversion server: ${JSON.stringify(err)}<br>Please use this code to open an issue on github.com/MichaelNest-next/MichaelNest`,
           true,
         );
       }
@@ -621,7 +621,7 @@ export class ImportService {
   }
 
   /**
-   * Import SVG data into DeepNest and update the UI
+   * Import SVG data into MichaelNest and update the UI
    * @param data - SVG content as string
    * @param filename - Original filename
    * @param dirpath - Directory path for resolving relative paths
@@ -635,22 +635,22 @@ export class ImportService {
     scalingFactor: number | null = null,
     dxfFlag = false,
   ): void {
-    if (!this.deepNest) {
-      message("DeepNest instance not available", true);
+    if (!this.michaelNest) {
+      message("MichaelNest instance not available", true);
       return;
     }
 
-    // Import the SVG into DeepNest
-    this.deepNest.importsvg(filename, dirpath, data, scalingFactor, dxfFlag);
+    // Import the SVG into MichaelNest
+    this.michaelNest.importsvg(filename, dirpath, data, scalingFactor, dxfFlag);
 
     // Deselect all previous imports
-    this.deepNest.imports.forEach((im) => {
+    this.michaelNest.imports.forEach((im) => {
       im.selected = false;
     });
 
     // Select the newly imported file
-    if (this.deepNest.imports.length > 0) {
-      this.deepNest.imports[this.deepNest.imports.length - 1].selected = true;
+    if (this.michaelNest.imports.length > 0) {
+      this.michaelNest.imports[this.michaelNest.imports.length - 1].selected = true;
     }
 
     // Update Ractive views
@@ -696,8 +696,8 @@ export class ImportService {
       usePreProcessor?: boolean;
     },
   ): Part[] | null {
-    if (!this.deepNest) {
-      message("DeepNest instance not available", true);
+    if (!this.michaelNest) {
+      message("MichaelNest instance not available", true);
       return null;
     }
 
@@ -726,7 +726,7 @@ export class ImportService {
       }
     }
 
-    const parts = this.deepNest.importsvg(
+    const parts = this.michaelNest.importsvg(
       filename,
       dirpath,
       processedData,
@@ -735,13 +735,13 @@ export class ImportService {
     );
 
     // Deselect all previous imports
-    this.deepNest.imports.forEach((im) => {
+    this.michaelNest.imports.forEach((im) => {
       im.selected = false;
     });
 
     // Select the newly imported file
-    if (this.deepNest.imports.length > 0) {
-      this.deepNest.imports[this.deepNest.imports.length - 1].selected = true;
+    if (this.michaelNest.imports.length > 0) {
+      this.michaelNest.imports[this.michaelNest.imports.length - 1].selected = true;
     }
 
     // Update views

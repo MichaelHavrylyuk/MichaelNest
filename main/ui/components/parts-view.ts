@@ -8,7 +8,7 @@ import type {
   Part,
   ImportedFile,
   Bounds,
-  DeepNestInstance,
+  MichaelNestInstance,
   ConfigObject,
   SvgPanZoomInstance,
 } from "../types/index.js";
@@ -153,8 +153,8 @@ export type ResizeCallback = (event?: { rect: { width: number } }) => void;
  * Options for PartsView initialization
  */
 export interface PartsViewOptions {
-  /** DeepNest instance for accessing parts and imports */
-  deepNest: DeepNestInstance;
+  /** MichaelNest instance for accessing parts and imports */
+  michaelNest: MichaelNestInstance;
   /** Configuration object */
   config: ConfigObject;
   /** Callback to resize the parts list */
@@ -166,8 +166,8 @@ export interface PartsViewOptions {
  * Manages the Ractive-based parts list with selection, sorting, and deletion
  */
 export class PartsViewService {
-  /** DeepNest instance */
-  private deepNest: DeepNestInstance;
+  /** MichaelNest instance */
+  private michaelNest: MichaelNestInstance;
 
   /** Configuration object */
   private config: ConfigObject;
@@ -195,7 +195,7 @@ export class PartsViewService {
    * @param options - Configuration options
    */
   constructor(options: PartsViewOptions) {
-    this.deepNest = options.deepNest;
+    this.michaelNest = options.michaelNest;
     this.config = options.config;
     if (options.resizeCallback) {
       this.resizeCallback = options.resizeCallback;
@@ -274,12 +274,12 @@ export class PartsViewService {
    * Apply SVG pan/zoom library to the currently visible import
    */
   applyZoom(): void {
-    if (this.deepNest.imports.length === 0) {
+    if (this.michaelNest.imports.length === 0) {
       return;
     }
 
-    for (let i = 0; i < this.deepNest.imports.length; i++) {
-      const importItem = this.deepNest.imports[i];
+    for (let i = 0; i < this.michaelNest.imports.length; i++) {
+      const importItem = this.michaelNest.imports[i];
       if (importItem.selected) {
         // Store current pan/zoom state if exists
         let pan: { x: number; y: number } | false = false;
@@ -319,7 +319,7 @@ export class PartsViewService {
    * @param importIndex - Index of the import
    */
   private setupZoomControls(importIndex: number): void {
-    const deepNest = this.deepNest;
+    const michaelNest = this.michaelNest;
 
     const zoomInBtn = getElement<HTMLElement>(
       `#import-${importIndex} .zoomin`
@@ -334,7 +334,7 @@ export class PartsViewService {
     if (zoomInBtn) {
       zoomInBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
-        const selectedImport = deepNest.imports.find((e) => e.selected);
+        const selectedImport = michaelNest.imports.find((e) => e.selected);
         if (selectedImport?.zoom) {
           selectedImport.zoom.zoomIn();
         }
@@ -344,7 +344,7 @@ export class PartsViewService {
     if (zoomOutBtn) {
       zoomOutBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
-        const selectedImport = deepNest.imports.find((e) => e.selected);
+        const selectedImport = michaelNest.imports.find((e) => e.selected);
         if (selectedImport?.zoom) {
           selectedImport.zoom.zoomOut();
         }
@@ -354,7 +354,7 @@ export class PartsViewService {
     if (zoomResetBtn) {
       zoomResetBtn.addEventListener("click", (ev) => {
         ev.preventDefault();
-        const selectedImport = deepNest.imports.find((e) => e.selected);
+        const selectedImport = michaelNest.imports.find((e) => e.selected);
         if (selectedImport?.zoom) {
           selectedImport.zoom.resetZoom().resetPan();
         }
@@ -366,15 +366,15 @@ export class PartsViewService {
    * Delete all selected parts
    */
   deleteParts(): void {
-    for (let i = 0; i < this.deepNest.parts.length; i++) {
-      if (this.deepNest.parts[i].selected) {
+    for (let i = 0; i < this.michaelNest.parts.length; i++) {
+      if (this.michaelNest.parts[i].selected) {
         // Remove SVG elements from DOM
-        for (let j = 0; j < this.deepNest.parts[i].svgelements.length; j++) {
-          const node = this.deepNest.parts[i].svgelements[j];
+        for (let j = 0; j < this.michaelNest.parts[i].svgelements.length; j++) {
+          const node = this.michaelNest.parts[i].svgelements[j];
           removeFromParent(node);
         }
         // Remove from parts array
-        this.deepNest.parts.splice(i, 1);
+        this.michaelNest.parts.splice(i, 1);
         i--;
       }
     }
@@ -383,7 +383,7 @@ export class PartsViewService {
     this.update();
     this.updateImports();
 
-    if (this.deepNest.imports.length > 0) {
+    if (this.michaelNest.imports.length > 0) {
       this.applyZoom();
     }
 
@@ -413,7 +413,7 @@ export class PartsViewService {
         const reverse = header.className === CSS_CLASSES.ASC;
 
         // Sort parts
-        this.deepNest.parts.sort((a, b) => {
+        this.michaelNest.parts.sort((a, b) => {
           const av = a[sortField];
           const bv = b[sortField];
 
@@ -480,7 +480,7 @@ export class PartsViewService {
     // Create label component
     this.labelComponent = this.createLabelComponent();
 
-    const deepNest = this.deepNest;
+    const michaelNest = this.michaelNest;
     const config = this.config;
 
     // Create main Ractive instance
@@ -488,8 +488,8 @@ export class PartsViewService {
       el: SELECTORS.HOME_CONTENT,
       template: SELECTORS.TEMPLATE_PART_LIST,
       data: {
-        parts: deepNest.parts,
-        imports: deepNest.imports,
+        parts: michaelNest.parts,
+        imports: michaelNest.imports,
         getSelected: function (this: { get: (key: string) => Part[] }): Part[] {
           const parts = this.get("parts");
           return parts.filter((p) => p.selected);
@@ -567,7 +567,7 @@ export class PartsViewService {
     }
 
     const ractive = this.ractive;
-    const deepNest = this.deepNest;
+    const michaelNest = this.michaelNest;
 
     // Handle part selection on click/mouseover
     ractive.on("selecthandler", (e: RactiveEvent, ...args: unknown[]): boolean | void => {
@@ -589,10 +589,10 @@ export class PartsViewService {
 
     // Handle select all toggle
     ractive.on("selectall", () => {
-      const selectedCount = deepNest.parts.filter((p) => p.selected).length;
-      const toggleOn = selectedCount < deepNest.parts.length;
+      const selectedCount = michaelNest.parts.filter((p) => p.selected).length;
+      const toggleOn = selectedCount < michaelNest.parts.length;
 
-      deepNest.parts.forEach((p) => {
+      michaelNest.parts.forEach((p) => {
         if (p.selected !== toggleOn) {
           this.togglePart(p);
         }
@@ -602,7 +602,7 @@ export class PartsViewService {
       ractive.update("parts");
       ractive.update("imports");
 
-      if (deepNest.imports.length > 0) {
+      if (michaelNest.imports.length > 0) {
         this.applyZoom();
       }
     });
@@ -614,7 +614,7 @@ export class PartsViewService {
         return false;
       }
 
-      deepNest.imports.forEach((i) => {
+      michaelNest.imports.forEach((i) => {
         i.selected = false;
       });
 
@@ -627,19 +627,19 @@ export class PartsViewService {
     // Handle import deletion
     ractive.on("importdelete", (_e: RactiveEvent, ...args: unknown[]) => {
       const im = args[0] as ImportedFile;
-      let index = deepNest.imports.indexOf(im);
-      deepNest.imports.splice(index, 1);
+      let index = michaelNest.imports.indexOf(im);
+      michaelNest.imports.splice(index, 1);
 
-      if (deepNest.imports.length > 0) {
-        if (!deepNest.imports[index]) {
+      if (michaelNest.imports.length > 0) {
+        if (!michaelNest.imports[index]) {
           index = 0;
         }
-        deepNest.imports[index].selected = true;
+        michaelNest.imports[index].selected = true;
       }
 
       ractive.update("imports");
 
-      if (deepNest.imports.length > 0) {
+      if (michaelNest.imports.length > 0) {
         this.applyZoom();
       }
     });
@@ -732,24 +732,24 @@ export function createPartsViewService(
  * Initialize parts view with a simple functional API
  * For use cases where a full service instance is not needed
  *
- * @param deepNest - DeepNest instance
+ * @param michaelNest - MichaelNest instance
  * @param config - Configuration object
  * @param resizeCallback - Optional resize callback
  * @returns The initialized PartsViewService instance
  *
  * @example
  * // Simple initialization
- * const partsView = initializePartsView(window.DeepNest, window.config, resize);
+ * const partsView = initializePartsView(window.MichaelNest, window.config, resize);
  *
  * // Later, update parts
  * partsView.update();
  */
 export function initializePartsView(
-  deepNest: DeepNestInstance,
+  michaelNest: MichaelNestInstance,
   config: ConfigObject,
   resizeCallback?: ResizeCallback
 ): PartsViewService {
-  const service = new PartsViewService({ deepNest, config, resizeCallback });
+  const service = new PartsViewService({ michaelNest, config, resizeCallback });
   service.initialize();
   return service;
 }

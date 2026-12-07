@@ -10,10 +10,10 @@ for (const useSvgPreProcessor of [false, true]) {
   test(`SVG import keeps mm sizes exact (svg pre-processor ${useSvgPreProcessor})`, async () => {
     // With the pre-processor on this needs @deepnest/svg-preprocessor >= 0.2.3 (f64 import;
     // 0.2.2 used usvg, which stores float32: 2834.6457 units).
-    const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+    const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
     await writeFile(
       path.join(userData, "settings.json"),
-      JSON.stringify({ showNotifications: false }),
+      JSON.stringify({}),
     );
     const app = await electron.launch({
       args: ["main.js", `--user-data-dir=${userData}`],
@@ -57,7 +57,7 @@ for (const useSvgPreProcessor of [false, true]) {
       await expect(win.locator("#parts tbody tr")).toHaveCount(2);
 
       const sizes = await win.evaluate(() =>
-        window.DeepNest.parts.map(
+        window.MichaelNest.parts.map(
           (p: { polygontree: { x: number; y: number }[] }) => {
             const xs = p.polygontree.map((v) => v.x);
             const ys = p.polygontree.map((v) => v.y);

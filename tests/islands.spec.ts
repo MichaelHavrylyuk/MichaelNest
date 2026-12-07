@@ -11,10 +11,10 @@ import path from "path";
 // of it, hidden in the nest view (hole fill) but drawn in the export.
 test("An outline inside a hole is its own part", async () => {
   test.setTimeout(120_000);
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -48,7 +48,7 @@ test("An outline inside a hole is its own part", async () => {
 
     // Frame: its outline and its hole. Island: its outline and the line on it.
     const parts = await win.evaluate(() =>
-      window.DeepNest.parts.map((p) => ({
+      window.MichaelNest.parts.map((p) => ({
         width: Math.round((p.bounds.width / 72) * 25.4),
         holes: (
           (p as unknown as { polygontree: { children?: unknown[] } })

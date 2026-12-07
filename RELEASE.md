@@ -1,6 +1,6 @@
-# Releasing deepnest
+# Releasing MichaelNest
 
-The workflow `.github/workflows/build_release.yml` builds deepnest for Linux (x64, arm64), macOS (x64, arm64) and Windows (x64) and attaches the files to a GitHub release. There are two ways to start it:
+The workflow `.github/workflows/build_release.yml` builds MichaelNest for Linux (x64, arm64), macOS (x64, arm64) and Windows (x64) and attaches the files to a GitHub release. There are two ways to start it:
 
 - **A. By hand** (recommended): pick the version in a form. The workflow bumps it, tags it, builds, and publishes the release only when every build has succeeded.
 - **B. Publish a release on GitHub**: you create the tag and the release, and the workflow attaches the files a few minutes later.
@@ -68,22 +68,20 @@ The builds take the version from the tag, so the files and the app show the righ
 |---|---|---|
 | GitHub release list | yes, marked "Latest" | yes, marked "Pre-release" |
 | `releases/latest` (README link) | yes | no |
-| In-app update notice (`notification-service.js`, reads `releases/latest`) | yes | no |
-| Website deepnest.net (`_data/githubData.js` skips pre-releases) | yes | no |
 
-Testers get a pre-release from its release page, e.g. `https://github.com/deepnest-next/deepnest/releases/tag/v1.6.0-beta.1`.
+Testers can download pre-releases from the [releases page](https://github.com/MichaelHavrylyuk/MichaelNest/releases).
 
 ## Files of a release
 
-The names have stayed the same since v1.5.6, so links and the website keep working:
+MichaelNest release artifact names:
 
 | OS | Files |
 |---|---|
-| Windows | `deepnest-v<version>-win32-x64.zip` |
-| macOS | `deepnest-v<version>-darwin-<arch>.zip`, the same zip as `deepnest-v<version>-mac-<arch>.zip`, `deepnest-v<version>-mac-<arch>.dmg`, `deepnest-v<version>-mac-<arch>.pkg` |
-| Linux | `deepnest-v<version>-linux-<arch>.zip`, `.deb`, `.rpm` |
+| Windows | `michaelnest-v<version>-win32-x64.exe` (portable), `.zip` |
+| macOS | `michaelnest-v<version>-darwin-<arch>.zip`, the same zip as `michaelnest-v<version>-mac-<arch>.zip`, `michaelnest-v<version>-mac-<arch>.dmg`, `michaelnest-v<version>-mac-<arch>.pkg` |
+| Linux | `michaelnest-v<version>-linux-<arch>.zip`, `.deb`, `.rpm` |
 
-`<arch>` is `x64` or `arm64` (the `.deb`/`.rpm` use their own names: `amd64`/`x86_64`). The program inside is always called `deepnest` (`deepnest.exe`, `deepnest.app`).
+`<arch>` is `x64` or `arm64` (the `.deb`/`.rpm` use their own names: `amd64`/`x86_64`). The program inside is called `michaelnest` (`michaelnest.exe` on Windows, `MichaelNest.app` on macOS).
 
 ## Signed Windows build
 
@@ -92,8 +90,8 @@ CI builds are not signed. The signed zip needs the Certum token on the developer
 ```sh
 git checkout v<version>
 npm run dist-all-signed
-# rename dist/deepnest-v<version>-win32-x64.zip to deepnest-v<version>-win32-x64_signed.zip, then:
-gh release upload v<version> dist/deepnest-v<version>-win32-x64_signed.zip
+# rename dist/michaelnest-v<version>-win32-x64.zip to michaelnest-v<version>-win32-x64_signed.zip, then:
+gh release upload v<version> dist/michaelnest-v<version>-win32-x64_signed.zip
 ```
 
 ## When something goes wrong

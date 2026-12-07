@@ -19,12 +19,12 @@ interface IpcRenderer {
 
 /**
  * Default configuration values
- * Scale and distances are stored in native units (inches)
+ * Scale is drawing units per inch; spacing and tolerances use drawing units.
  */
 export const DEFAULT_CONFIG: Readonly<UIConfig> = {
   units: "inch" as UnitType,
   scale: 72, // actual stored value will be in units/inch
-  spacing: 0,
+  spacing: 0.05 * 72, // 0.05 in at the default drawing scale
   curveTolerance: 0.72, // store distances in native units
   clipperScale: 10000000,
   rotations: 4,
@@ -35,7 +35,7 @@ export const DEFAULT_CONFIG: Readonly<UIConfig> = {
   mergeLines: true, // whether to merge lines
   timeRatio: 0.5, // ratio of material reduction to laser time. 0 = optimize material only, 1 = optimize laser time only
   simplify: false,
-  dxfImportScale: 1,
+  dxfImportScale: 2.83465, // mm; match the Settings option value
   dxfExportScale: 1,
   endpointTolerance: 0.36,
   conversionServer: DEFAULT_CONVERSION_SERVER,
@@ -44,7 +44,6 @@ export const DEFAULT_CONFIG: Readonly<UIConfig> = {
   exportWithSheetBoundboarders: false,
   exportWithSheetsSpace: false,
   exportWithSheetsSpaceValue: 0.3937007874015748, // 10mm in inches
-  showNotifications: true, // show product/update notifications fetched from deepnest.net
 };
 
 /**
@@ -57,13 +56,12 @@ export const BOOLEAN_CONFIG_KEYS: ReadonlyArray<keyof UIConfig> = [
   "useQuantityFromFileName",
   "exportWithSheetBoundboarders",
   "exportWithSheetsSpace",
-  "showNotifications",
 ];
 
 /**
  * Configuration Service class
  * Provides synchronous-style get/set interface for configuration management
- * Follows the pattern from main/deepnest.js ES6 class structure
+ * Follows the pattern from main/michaelnest.js ES6 class structure
  */
 export class ConfigService implements ConfigObject {
   /** IPC renderer for communicating with main process */
@@ -98,7 +96,6 @@ export class ConfigService implements ConfigObject {
   exportWithSheetBoundboarders: boolean;
   exportWithSheetsSpace: boolean;
   exportWithSheetsSpaceValue: number;
-  showNotifications: boolean;
   access_token?: string;
   id_token?: string;
 
@@ -133,7 +130,6 @@ export class ConfigService implements ConfigObject {
     this.exportWithSheetBoundboarders = this.config.exportWithSheetBoundboarders;
     this.exportWithSheetsSpace = this.config.exportWithSheetsSpace;
     this.exportWithSheetsSpaceValue = this.config.exportWithSheetsSpaceValue;
-    this.showNotifications = this.config.showNotifications;
   }
 
   /**

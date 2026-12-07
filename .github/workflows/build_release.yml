@@ -16,7 +16,7 @@ on:
         type: string
         required: false
       prerelease:
-        description: "Pre-release (beta): not marked latest, not shown on the website or in the app"
+        description: "Pre-release (beta): not marked latest"
         type: boolean
         default: false
   release:
@@ -154,7 +154,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # same zip also under the old manual-build name deepnest-v<version>-mac-<arch>.zip
+          # Also publish the macOS zip with the platform label used by the DMG.
           for f in dist/*-darwin-*.zip; do cp "$f" "${f/-darwin-/-mac-}"; done
           gh release upload "$TAG" dist/*.dmg dist/*.pkg dist/*.zip --clobber
 
@@ -197,7 +197,7 @@ jobs:
       - name: Attach to release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$TAG" dist/*.zip --clobber
+        run: gh release upload "$TAG" dist/*.zip dist/*.exe --clobber
         shell: bash
 
   publish:

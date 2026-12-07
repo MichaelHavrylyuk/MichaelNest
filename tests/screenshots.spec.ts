@@ -18,10 +18,10 @@ const outDir = path.resolve(__dirname, "..", "docs", "screenshots");
 
 test("README screenshots", async () => {
   test.setTimeout(180_000);
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-shots-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-shots-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -95,7 +95,7 @@ test("README screenshots", async () => {
 
     // Toggle the class the dark-mode button sets; clicking it here would slide to another page.
     const setDark = (on: boolean) =>
-      win.evaluate((on) => document.body.classList.toggle("dark-mode", on), on);
+      win.evaluate((on) => document.documentElement.classList.toggle("dark-mode", on), on);
     await setDark(false);
     await shot("nest");
     await setDark(true);

@@ -6,7 +6,7 @@
  */
 
 import type {
-  DeepNestInstance,
+  MichaelNestInstance,
   SelectableNestingResult,
   RactiveInstance,
   NestViewData,
@@ -54,14 +54,13 @@ export type DisplayNestFunction = (nest: SelectableNestingResult) => void;
  * Save JSON function type
  * Called to save the current nesting result to JSON file
  */
-export type SaveJsonFunction = () => void;
+export type SaveJsonFunction = () => boolean;
 
 /**
  * DOM element selectors used by the nesting service
  */
 const SELECTORS = {
-  MAIN_VIEW: "#main",
-  NEST_VIEW: "#nest",
+  NEST_TAB: "#nest_tab",
   NEST_DISPLAY: "#nestdisplay",
   EXPORT_WRAPPER: "#export_wrapper",
   EXPORT_BUTTON: "#export",
@@ -76,7 +75,6 @@ const SELECTORS = {
  */
 const BUTTON_CLASSES = {
   STOP: "button stop",
-  STOP_DISABLED: "button stop disabled",
   START: "button start",
   EXPORT: "button export",
   EXPORT_DISABLED: "button export disabled",
@@ -90,7 +88,7 @@ const NFP_CACHE_PATH = "./nfpcache";
 /**
  * Nesting Service class
  * Manages the nesting workflow including start, stop, and display operations
- * Follows the pattern from main/deepnest.js ES6 class structure
+ * Follows the pattern from main/michaelnest.js ES6 class structure
  */
 export class NestingService {
   /** File system module for cache operations */
@@ -99,8 +97,8 @@ export class NestingService {
   /** IPC renderer for background process communication */
   private ipcRenderer: IpcRenderer | null = null;
 
-  /** DeepNest instance for nesting operations */
-  private deepNest: DeepNestInstance | null = null;
+  /** MichaelNest instance for nesting operations */
+  private michaelNest: MichaelNestInstance | null = null;
 
   /** Ractive instance for nest view UI updates */
   private nestRactive: RactiveInstance<NestViewData> | null = null;
@@ -111,11 +109,7 @@ export class NestingService {
   /** Function to save current result to JSON */
   private saveJsonFn: SaveJsonFunction | null = null;
 
-  /** Flag indicating if nesting is being started */
-  private isStarting = false;
-
-  /** Flag indicating if nesting is being stopped */
-  private isStopping = false;
+  private switchToTab?: (page: string) => boolean;
 
   /**
    * Create a new NestingService instance
@@ -124,18 +118,20 @@ export class NestingService {
   constructor(options?: {
     fs?: FileSystem;
     ipcRenderer?: IpcRenderer;
-    deepNest?: DeepNestInstance;
+    michaelNest?: MichaelNestInstance;
     nestRactive?: RactiveInstance<NestViewData>;
     displayNestFn?: DisplayNestFunction;
     saveJsonFn?: SaveJsonFunction;
+    switchToTab?: (page: string) => boolean;
   }) {
     if (options) {
       this.fs = options.fs || null;
       this.ipcRenderer = options.ipcRenderer || null;
-      this.deepNest = options.deepNest || null;
+      this.michaelNest = options.michaelNest || null;
       this.nestRactive = options.nestRactive || null;
       this.displayNestFn = options.displayNestFn || null;
       this.saveJsonFn = options.saveJsonFn || null;
+      this.switchToTab = options.switchToTab;
     }
   }
 
@@ -156,11 +152,11 @@ export class NestingService {
   }
 
   /**
-   * Set the DeepNest instance
-   * @param deepNest - DeepNest instance for nesting operations
+   * Set the MichaelNest instance
+   * @param michaelNest - MichaelNest instance for nesting operations
    */
-  setDeepNest(deepNest: DeepNestInstance): void {
-    this.deepNest = deepNest;
+  setMichaelNest(michaelNest: MichaelNestInstance): void {
+    this.michaelNest = michaelNest;
   }
 
   /**
@@ -255,12 +251,12 @@ export class NestingService {
    * @returns True if at least one part is marked as a sheet
    */
   hasSheet(): boolean {
-    if (!this.deepNest) {
+    if (!this.michaelNest) {
       return false;
     }
 
     // quantity 0 adds no sheet; the worker would crash on an empty sheet list.
-    return this.deepNest.parts.some((part) => part.sheet && part.quantity > 0);
+    return this.michaelNest.parts.some((part) => part.sheet && part.quantity > 0);
   }
 
   /**
@@ -268,11 +264,11 @@ export class NestingService {
    * @returns True if there are parts in the list
    */
   hasParts(): boolean {
-    if (!this.deepNest) {
+    if (!this.michaelNest) {
       return false;
     }
 
-    return this.deepNest.parts.length > 0;
+    return this.michaelNest.parts.length > 0;
   }
 
   /**
@@ -280,37 +276,7 @@ export class NestingService {
    * @returns True if nesting is in progress
    */
   isWorking(): boolean {
-    return this.deepNest?.working || false;
-  }
-
-  /**
-   * Switch the UI to the nest view
-   */
-  private switchToNestView(): void {
-    const mainView = document.querySelector(SELECTORS.MAIN_VIEW);
-    const nestView = document.querySelector(SELECTORS.NEST_VIEW);
-
-    if (mainView) {
-      mainView.className = "";
-    }
-    if (nestView) {
-      nestView.className = "active";
-    }
-  }
-
-  /**
-   * Switch the UI back to the main view
-   */
-  private switchToMainView(): void {
-    const mainView = document.querySelector(SELECTORS.MAIN_VIEW);
-    const nestView = document.querySelector(SELECTORS.NEST_VIEW);
-
-    if (mainView) {
-      mainView.className = "active";
-    }
-    if (nestView) {
-      nestView.className = "";
-    }
+    return this.michaelNest?.working || false;
   }
 
   /**
@@ -354,29 +320,25 @@ export class NestingService {
     });
   }
 
-  /**
-   * Update the stop/start button state
-   * @param state - Button state: "stop", "stop-disabled", or "start"
-   */
-  private updateStopButton(state: "stop" | "stop-disabled" | "start"): void {
-    const stopButton = document.querySelector(SELECTORS.STOP_BUTTON);
-    if (!stopButton) {
-      return;
+  private updateRunState(running: boolean): void {
+    const button = document.querySelector(SELECTORS.STOP_BUTTON);
+    if (button) {
+      button.className = running ? BUTTON_CLASSES.STOP : BUTTON_CLASSES.START;
+      button.textContent = running ? "Stop nest" : "Start nest";
     }
+    document.querySelector(SELECTORS.NEST_TAB)?.toggleAttribute("data-running", running);
+  }
 
-    switch (state) {
-      case "stop":
-        stopButton.className = BUTTON_CLASSES.STOP;
-        stopButton.innerHTML = "Stop nest";
-        break;
-      case "stop-disabled":
-        stopButton.className = BUTTON_CLASSES.STOP_DISABLED;
-        break;
-      case "start":
-        stopButton.className = BUTTON_CLASSES.START;
-        stopButton.innerHTML = "Start nest";
-        break;
-    }
+  private setStatus(text: string): void {
+    const status = document.querySelector("#nest-status");
+    if (status) status.textContent = text;
+  }
+
+  private clearResultsView(): void {
+    const display = document.querySelector(SELECTORS.NEST_DISPLAY);
+    if (display) display.innerHTML = "";
+    this.nestRactive?.update("nests");
+    this.disableExportButton();
   }
 
   /**
@@ -386,12 +348,17 @@ export class NestingService {
    */
   private createDisplayCallback(): DisplayCallback {
     return (isNewBest = true) => {
-      if (!this.deepNest || !this.nestRactive) {
+      if (!this.michaelNest || !this.nestRactive) {
+        return;
+      }
+
+      if (this.michaelNest.nests.length === 0) {
+        this.clearResultsView();
         return;
       }
 
       // Get currently selected nests
-      const selected = this.deepNest.nests.filter((n) => n.selected);
+      const selected = this.michaelNest.nests.filter((n) => n.selected);
 
       // Only change focus if latest nest is selected or none selected
       // This preserves user selection when they're viewing a specific result
@@ -399,17 +366,17 @@ export class NestingService {
       if (
         selected.length === 0 ||
         (isNewBest &&
-          this.deepNest.nests.length > 1 &&
-          this.deepNest.nests[1].selected)
+          this.michaelNest.nests.length > 1 &&
+          this.michaelNest.nests[1].selected)
       ) {
         // Deselect all nests
-        this.deepNest.nests.forEach((n) => {
+        this.michaelNest.nests.forEach((n) => {
           n.selected = false;
         });
 
         // Select and display the latest (first) nest
-        if (this.deepNest.nests.length > 0) {
-          const latestNest = this.deepNest.nests[0];
+        if (this.michaelNest.nests.length > 0) {
+          const latestNest = this.michaelNest.nests[0];
           latestNest.selected = true;
 
           if (this.displayNestFn) {
@@ -432,169 +399,61 @@ export class NestingService {
    * @returns True if nesting was started successfully
    */
   startNesting(progressCallback?: ProgressCallback): boolean {
-    if (!this.deepNest) {
-      message("DeepNest instance not available", true);
+    if (!this.michaelNest) {
+      message("MichaelNest instance not available", true);
       return false;
     }
 
-    if (this.isStarting) {
+    if (this.isWorking()) {
+      this.switchToTab?.("nest");
       return false;
     }
 
-    // Check prerequisites
     if (!this.hasParts()) {
       message("Please import some parts first");
       return false;
     }
-
     if (!this.hasSheet()) {
       message("Please mark at least one part as the sheet");
       return false;
     }
 
-    this.isStarting = true;
-
-    try {
-      // Switch to nest view
-      this.switchToNestView();
-
-      // Clear the cache
-      this.deleteCache();
-
-      // Create the display callback
-      const displayCallback = this.createDisplayCallback();
-
-      // Start the nesting process
-      this.deepNest.start(progressCallback || null, displayCallback);
-
-      return true;
-    } finally {
-      this.isStarting = false;
-    }
+    this.michaelNest.reset();
+    this.clearResultsView();
+    this.deleteCache();
+    this.michaelNest.start(progressCallback || null, this.createDisplayCallback());
+    this.updateRunState(true);
+    this.setStatus("Nesting…");
+    this.switchToTab?.("nest");
+    return true;
   }
 
-  /**
-   * Stop the nesting process
-   * @returns True if nesting was stopped successfully
-   */
   stopNesting(): boolean {
-    if (!this.deepNest) {
-      return false;
+    if (!this.michaelNest?.working) return false;
+
+    this.michaelNest.stop();
+    this.ipcRenderer?.send(IPC_CHANNELS.BACKGROUND_STOP);
+    this.clearProgressIndicators();
+    document.querySelector("#progressbar")?.removeAttribute("style");
+    this.updateRunState(false);
+
+    const best = this.michaelNest.nests[0];
+    if (best) {
+      this.selectNest(best);
+      this.setStatus(this.saveJsonFn?.() ? "Best nest saved" : "Best nest not saved");
+    } else {
+      this.setStatus("No completed nest to save");
     }
-
-    if (this.isStopping) {
-      return false;
-    }
-
-    this.isStopping = true;
-
-    try {
-      // Send stop signal to background process
-      if (this.ipcRenderer) {
-        this.ipcRenderer.send(IPC_CHANNELS.BACKGROUND_STOP);
-      }
-
-      // Stop the DeepNest instance
-      this.deepNest.stop();
-
-      // Clear progress indicators
-      this.clearProgressIndicators();
-
-      // Update stop button to disabled state
-      this.updateStopButton("stop-disabled");
-
-      // Save the current result to JSON
-      if (this.saveJsonFn) {
-        this.saveJsonFn();
-      }
-
-      // After a delay, switch button to start state
-      setTimeout(() => {
-        this.updateStopButton("start");
-      }, 3000);
-
-      return true;
-    } finally {
-      this.isStopping = false;
-    }
+    return true;
   }
 
-  /**
-   * Handle the stop/start toggle button click
-   * Toggles between stop and start states
-   */
   handleStopStartToggle(): void {
-    const stopButton = document.querySelector(SELECTORS.STOP_BUTTON);
-    if (!stopButton) {
-      return;
-    }
-
-    const buttonClass = stopButton.className;
-
-    if (buttonClass === BUTTON_CLASSES.STOP) {
-      // Currently showing stop button - stop nesting
-      this.stopNesting();
-    } else if (buttonClass === BUTTON_CLASSES.START) {
-      // Currently showing start button - start nesting
-      this.updateStopButton("stop-disabled");
-
-      // After a delay, switch to stop state and start nesting
-      setTimeout(() => {
-        this.updateStopButton("stop");
-        this.startNesting();
-      }, 1000);
-    }
-    // If disabled, do nothing
+    if (this.isWorking()) this.stopNesting();
+    else this.startNesting();
   }
 
-  /**
-   * Go back to the main view
-   * Stops any running nesting and resets the state
-   */
   goBack(): void {
-    // Switch to main view immediately
-    this.switchToMainView();
-
-    // Perform cleanup after a delay to allow for animation
-    setTimeout(() => {
-      // Stop nesting if it's running
-      if (this.isWorking()) {
-        if (this.ipcRenderer) {
-          this.ipcRenderer.send(IPC_CHANNELS.BACKGROUND_STOP);
-        }
-
-        if (this.deepNest) {
-          this.deepNest.stop();
-        }
-
-        this.clearProgressIndicators();
-      }
-
-      // Reset DeepNest state
-      if (this.deepNest) {
-        this.deepNest.reset();
-      }
-
-      // Delete the cache
-      this.deleteCache();
-
-      // Update the nest view
-      if (this.nestRactive) {
-        this.nestRactive.update("nests");
-      }
-
-      // Clear the nest display
-      const nestDisplay = document.querySelector(SELECTORS.NEST_DISPLAY);
-      if (nestDisplay) {
-        nestDisplay.innerHTML = "";
-      }
-
-      // Reset the stop button
-      this.updateStopButton("stop");
-
-      // Disable export button
-      this.disableExportButton();
-    }, 2000);
+    this.switchToTab?.("home");
   }
 
   /**
@@ -602,7 +461,7 @@ export class NestingService {
    * @returns Array of nesting results
    */
   getNests(): SelectableNestingResult[] {
-    return this.deepNest?.nests || [];
+    return this.michaelNest?.nests || [];
   }
 
   /**
@@ -610,11 +469,11 @@ export class NestingService {
    * @returns Selected nesting result or null
    */
   getSelectedNest(): SelectableNestingResult | null {
-    if (!this.deepNest) {
+    if (!this.michaelNest) {
       return null;
     }
 
-    const selected = this.deepNest.nests.filter((n) => n.selected);
+    const selected = this.michaelNest.nests.filter((n) => n.selected);
     return selected.length > 0 ? selected[selected.length - 1] : null;
   }
 
@@ -623,12 +482,12 @@ export class NestingService {
    * @param nest - The nesting result to select
    */
   selectNest(nest: SelectableNestingResult): void {
-    if (!this.deepNest) {
+    if (!this.michaelNest) {
       return;
     }
 
     // Deselect all nests
-    this.deepNest.nests.forEach((n) => {
+    this.michaelNest.nests.forEach((n) => {
       n.selected = false;
     });
 

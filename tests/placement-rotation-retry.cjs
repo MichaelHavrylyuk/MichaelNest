@@ -1,11 +1,11 @@
-/* Run from the Deepnest repository root after npm install: node tests/placement-rotation-retry.cjs
+/* Run from the MichaelNest repository root after npm install: node tests/placement-rotation-retry.cjs
  * A part that fits the empty sheet at its GA rotation but finds no room next to the parts
  * already placed must be tried at the other allowed rotations before it is left unplaced. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const root = process.env.DEEPNEST_REPO || path.join(__dirname, '..');
+const root = process.env.MICHAELNEST_REPO || path.join(__dirname, '..');
 const ts = require(path.join(root, 'node_modules/typescript'));
 const addon = require(path.join(root, 'node_modules/@deepnest/calculate-nfp'));
 const context = { Math, Set, addon, navigator: { userAgent: 'chrome', appName: 'Netscape' }, console: { log() {} }, ipcRenderer: { send() {} } };

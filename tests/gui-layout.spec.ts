@@ -15,10 +15,10 @@ import path from "path";
 // nest result must fit the view and be zoomable/draggable instead of scrolling.
 
 async function launch(): Promise<{ app: ElectronApplication; win: Page }> {
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false }),
+    JSON.stringify({}),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -83,7 +83,7 @@ test("Nest result fits the view and can be zoomed and dragged (#161)", async () 
   const { app, win } = await launch();
   try {
     const sheetRow = await win.evaluate(() => {
-      const parts = window.DeepNest.parts;
+      const parts = window.MichaelNest.parts;
       let best = 0;
       parts.forEach((p, i) => {
         if (p.bounds.height > parts[best].bounds.height) best = i;

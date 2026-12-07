@@ -1,10 +1,10 @@
-/* Run from the Deepnest repository root after npm install: node tests/rectangle-inner-nfp.cjs */
+/* Run from the MichaelNest repository root after npm install: node tests/rectangle-inner-nfp.cjs */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const root = process.env.DEEPNEST_REPO || process.cwd();
-const deps = process.env.DEEPNEST_DEPS || root;
+const root = process.env.MICHAELNEST_REPO || process.cwd();
+const deps = process.env.MICHAELNEST_DEPS || root;
 const ts = require(path.join(deps, 'node_modules/typescript'));
 const addon = require(path.join(deps, 'node_modules/@deepnest/calculate-nfp'));
 const context = { Math, Set, addon, navigator: { userAgent: 'chrome', appName: 'Netscape' }, console: { log() {} }, ipcRenderer: { send() {} } };
@@ -16,7 +16,7 @@ function typescript(file) {
 }
 js('util/clipper.js'); js('util/geometryutil.js');
 typescript('util/point.ts'); typescript('util/HullPolygon.ts'); typescript('nfpDb.ts');
-const bg = fs.readFileSync(process.env.DEEPNEST_BACKGROUND || path.join(root, 'main/background.js'), 'utf8').replace(/^import .*;\s*$/mg, '');
+const bg = fs.readFileSync(process.env.MICHAELNEST_BACKGROUND || path.join(root, 'main/background.js'), 'utf8').replace(/^import .*;\s*$/mg, '');
 vm.runInContext(bg, context);
 const answer = vm.runInContext(`
   window.db = new NfpCache();

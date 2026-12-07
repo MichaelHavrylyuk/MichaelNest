@@ -1,19 +1,10 @@
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/9c9b1e8c-0251-4888-95bd-e795fa523b58" alt="deepnest" width="640">
-</p>
+# MichaelNest
 
 <h3 align="center">Free, open source nesting software for laser, plasma, waterjet and CNC cutting</h3>
 
-<p align="center">
-  <a href="https://github.com/deepnest-next/deepnest/releases/latest"><img src="https://img.shields.io/github/v/release/deepnest-next/deepnest?label=download" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/deepnest-next/deepnest" alt="MIT license"></a>
-  <a href="https://discord.gg/z8CjG94PYk"><img src="https://img.shields.io/badge/chat-Discord-5865F2" alt="Discord"></a>
-  <a href="https://www.deepnest.net"><img src="https://img.shields.io/badge/web-deepnest.net-informational" alt="Website"></a>
-</p>
-
 ---
 
-**deepnest** arranges your parts on sheet material so that as little as possible ends up as scrap.
+**MichaelNest** arranges your parts on sheet material so that as little as possible ends up as scrap.
 Load your SVG or DXF drawings, set the sheet size, press **Start nest**, and export a cut-ready layout
 for your laser cutter, plasma table, router, plotter or vinyl cutter.
 
@@ -22,7 +13,7 @@ It runs on your own computer (Windows, macOS, Linux), costs nothing, and is free
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/nest-dark.png">
-    <img src="docs/screenshots/nest.png" alt="deepnest placing 54 letter-shaped parts on a 185 × 110 mm sheet" width="900">
+    <img src="docs/screenshots/nest.png" alt="MichaelNest placing 54 letter-shaped parts on a 185 × 110 mm sheet" width="900">
   </picture>
   <br>
   <sub>54 irregular parts nested on one 185 × 110 mm sheet in a few seconds.</sub>
@@ -44,7 +35,7 @@ It runs on your own computer (Windows, macOS, Linux), costs nothing, and is free
 - **Common-line merging**: shared edges between neighbouring parts are cut once. Less cutting time, less wear on the machine.
 - **Spacing control**: set the gap between parts for kerf, bridges or clamping.
 - **Quantities**: set how many of each part you need, or read the count straight from the file name (`bracket.{quantity:5}.svg`).
-- **Multiple sheets**: add as many sheets of any size as you need, and deepnest fills them one after another.
+- **Multiple sheets**: add as many sheets of any size as you need, and MichaelNest fills them one after another.
 - **Presets**: save and reload your settings per material or machine.
 - **Fast native core**: the geometry engine (no-fit polygons) is written in C++ and runs on all your CPU cores.
 - **mm or inch**, light and dark mode.
@@ -66,13 +57,13 @@ It runs on your own computer (Windows, macOS, Linux), costs nothing, and is free
 
 ## Download
 
-Get the latest version from the **[releases page](https://github.com/deepnest-next/deepnest/releases/latest)**:
+If a packaged build is available, download it from the **[releases page](https://github.com/MichaelHavrylyuk/MichaelNest/releases/latest)**:
 
 | System | File |
 |---|---|
-| Windows (x64) | `deepnest-vX.Y.Z-win32-x64.zip` |
-| macOS (Apple Silicon / Intel) | `deepnest-vX.Y.Z-mac-arm64.dmg` / `deepnest-vX.Y.Z-mac-x64.dmg` |
-| Linux (x64 / arm64) | `deepnest-vX.Y.Z-linux-x64.zip` / `deepnest-vX.Y.Z-linux-arm64.zip` |
+| Windows (x64) | `michaelnest-vX.Y.Z-win32-x64.exe` (portable) or `.zip` |
+| macOS (Apple Silicon / Intel) | `michaelnest-vX.Y.Z-mac-arm64.dmg` / `michaelnest-vX.Y.Z-mac-x64.dmg` |
+| Linux (x64 / arm64) | `michaelnest-vX.Y.Z-linux-x64.zip` / `michaelnest-vX.Y.Z-linux-arm64.zip` |
 
 ## Quick start
 
@@ -80,24 +71,17 @@ Get the latest version from the **[releases page](https://github.com/deepnest-ne
 2. Set the **quantity** for each part.
 3. **Add a sheet** with the size of your material.
 4. Check the **settings**: units, spacing, rotations, optimization type.
-5. Press **Start nest** and watch the layout improve. Press **Stop nest** when you are happy.
-6. **Export** the result as SVG, DXF or PLT and send it to your machine.
+5. Press **Start nest**. You can switch between **Parts**, **Nest**, and **Settings** without stopping the run. Nesting settings take effect after the current evaluation; edits to the parts list apply to the next run.
+6. Press **Stop nest** to select and automatically save the best completed layout as `exports.json` in the nest folder (normally inside your system's temporary directory). Use **Export** to save an SVG, DXF, or PLT for your machine.
 
-## What's next
+## Support
 
-deepnest 2.0 is in development: a new nesting engine written in Rust, native DXF import without the
-online conversion service, and loading whole nesting projects from CSV or JSON.
-
-## Community and support
-
-- Questions, ideas, show your nests: [Discord](https://discord.gg/z8CjG94PYk)
-- Bugs and feature requests: [GitHub issues](https://github.com/deepnest-next/deepnest/issues)
-- Support the project: [GitHub Sponsors](https://github.com/sponsors/deepnest-next) or [Patreon](https://patreon.com/deepnest_next)
+Report bugs and feature requests on [GitHub](https://github.com/MichaelHavrylyuk/MichaelNest/issues).
 
 ## Build from source
 
-See the [build docs](BUILD.md).
+See the [build docs](BUILD.md) and the [quick codebase map](AGENTS.md).
 
 ## License
 
-deepnest is released under the [MIT license](LICENSE). Third-party licenses are listed in [LICENSES.md](LICENSES.md).
+MichaelNest is released under the [MIT license](LICENSE). Third-party licenses are listed in [LICENSES.md](LICENSES.md).

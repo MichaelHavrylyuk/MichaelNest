@@ -1,4 +1,4 @@
-/* Run from the Deepnest repository root after npm install: node tests/nfp-cache-rotation-key.cjs
+/* Run from the MichaelNest repository root after npm install: node tests/nfp-cache-rotation-key.cjs
  * The NFP cache keys an entry by the rotations of both parts. The key was parseInt(rotation):
  * a retry that wraps past 360 with a non-integer step leaves e.g. 3.4e-13, which parseInt reads
  * as 3, the key of the real angle 3.6 (100 rotations), so the NFP of another rotation came back. */
@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const root = process.env.DEEPNEST_REPO || path.join(__dirname, '..');
+const root = process.env.MICHAELNEST_REPO || path.join(__dirname, '..');
 const ts = require(path.join(root, 'node_modules/typescript'));
 const context = {};
 vm.createContext(context);

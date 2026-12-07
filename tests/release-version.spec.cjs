@@ -6,7 +6,7 @@ const path = require("path");
 const { nextVersion } = require("../helper_scripts/release_version.js");
 
 function bump(from, ...args) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "deepnest-version-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "michaelnest-version-"));
   fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "x", version: from }));
   const v = nextVersion(...args, dir);
   expect(JSON.parse(fs.readFileSync(path.join(dir, "package.json"))).version).toBe(v);

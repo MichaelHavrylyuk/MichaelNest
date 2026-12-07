@@ -1,5 +1,5 @@
 /**
- * HPGL (PLT) generation utilities for DeepNest
+ * HPGL (PLT) generation utilities for MichaelNest
  * Turns polylines into an HPGL command string. Pure functions with no DOM or
  * Electron dependencies so they can be tested on their own.
  *

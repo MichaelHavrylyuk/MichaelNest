@@ -1,11 +1,11 @@
 /**
- * Type definitions for DeepNest UI components
+ * Type definitions for MichaelNest UI components
  * Extends core types from index.d.ts with UI-specific interfaces
  */
 
 // Re-export core types from root index.d.ts
 export type {
-  DeepNestConfig,
+  MichaelNestConfig,
   SheetPlacement,
   NestingResult,
   PlacementType,
@@ -18,7 +18,7 @@ export type {
 
 // Import base types for extension
 import type {
-  DeepNestConfig,
+  MichaelNestConfig,
   NestingResult,
   PolygonPoint,
   Part,
@@ -27,7 +27,7 @@ import type {
 /**
  * Extended configuration with UI-specific properties
  */
-export interface UIConfig extends DeepNestConfig {
+export interface UIConfig extends MichaelNestConfig {
   /** OAuth access token for authenticated features */
   access_token?: string;
   /** OAuth ID token for user identification */
@@ -44,8 +44,6 @@ export interface UIConfig extends DeepNestConfig {
   exportWithSheetsSpace: boolean;
   /** Space value between sheets in SVG units (default: 10mm) */
   exportWithSheetsSpaceValue: number;
-  /** Show product/update notifications fetched from deepnest.net (default: true) */
-  showNotifications: boolean;
 }
 
 /**
@@ -133,13 +131,15 @@ export interface SelectableNestingResult extends NestingResult {
 }
 
 /**
- * DeepNest instance interface for window.DeepNest
+ * MichaelNest instance interface for window.MichaelNest
  */
-export interface DeepNestInstance {
+export interface MichaelNestInstance {
   /** List of imported files */
   imports: ImportedFile[];
   /** List of all parts (including sheets) */
   parts: Part[];
+  /** Parts indexed by the active or most recent nest results. */
+  nestParts: Part[];
   /** Nesting results */
   nests: SelectableNestingResult[];
   /** Whether nesting is currently running */
@@ -167,7 +167,7 @@ export interface DeepNestInstance {
    * @param config Optional config to set
    * @returns Current configuration
    */
-  config(config?: Partial<DeepNestConfig>): DeepNestConfig;
+  config(config?: Partial<MichaelNestConfig>): MichaelNestConfig;
 
   /**
    * Start the nesting process
@@ -333,7 +333,7 @@ export interface SvgParserInstance {
  */
 export interface ExtendedWindow {
   config: ConfigObject;
-  DeepNest: DeepNestInstance;
+  MichaelNest: MichaelNestInstance;
   nest: RactiveInstance<NestViewData>;
   SvgParser: SvgParserInstance;
   loginWindow: Window | null;

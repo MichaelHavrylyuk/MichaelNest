@@ -1,5 +1,5 @@
 /**
- * Core type definitions for DeepNest
+ * Core type definitions for MichaelNest
  *
  * These types define the fundamental data structures used throughout the application.
  * UI-specific extensions are defined in main/ui/types/index.ts
@@ -19,9 +19,9 @@ export type PlacementType = "gravity" | "box" | "convexhull";
 export type UnitType = "mm" | "inch";
 
 /**
- * Core configuration for DeepNest nesting algorithm
+ * Core configuration for MichaelNest nesting algorithm
  */
-export type DeepNestConfig = {
+export type MichaelNestConfig = {
   /** Measurement units (mm or inch) */
   units: UnitType;
   /** Scale factor for SVG coordinate conversion */
@@ -174,14 +174,14 @@ export interface ConfigObject {
    * Get configuration value(s)
    * @param key Optional key to get specific value; if omitted, returns full config
    */
-  getSync<K extends keyof DeepNestConfig>(key?: K): K extends keyof DeepNestConfig ? DeepNestConfig[K] : DeepNestConfig;
+  getSync<K extends keyof MichaelNestConfig>(key?: K): K extends keyof MichaelNestConfig ? MichaelNestConfig[K] : MichaelNestConfig;
 
   /**
    * Set configuration value(s)
    * @param keyOrObject Key to set, or object with multiple values
    * @param value Value to set (when keyOrObject is a string)
    */
-  setSync<K extends keyof DeepNestConfig>(keyOrObject: K | Partial<DeepNestConfig>, value?: DeepNestConfig[K]): void;
+  setSync<K extends keyof MichaelNestConfig>(keyOrObject: K | Partial<MichaelNestConfig>, value?: MichaelNestConfig[K]): void;
 
   /**
    * Reset all configuration to default values
@@ -190,10 +190,10 @@ export interface ConfigObject {
 }
 
 /**
- * DeepNest instance interface for window.DeepNest
+ * MichaelNest instance interface for window.MichaelNest
  * Core nesting engine API
  */
-export interface DeepNestInstance {
+export interface MichaelNestInstance {
   /** List of all parts (including sheets) */
   parts: Part[];
   /** Nesting results */
@@ -223,7 +223,7 @@ export interface DeepNestInstance {
    * @param config Optional config to set
    * @returns Current configuration
    */
-  config(config?: Partial<DeepNestConfig>): DeepNestConfig;
+  config(config?: Partial<MichaelNestConfig>): MichaelNestConfig;
 
   /**
    * Start the nesting process
@@ -281,10 +281,10 @@ declare global {
     config: ConfigObject;
 
     /**
-     * DeepNest core nesting engine instance
+     * MichaelNest core nesting engine instance
      * Manages parts, sheets, and nesting operations
      */
-    DeepNest: DeepNestInstance;
+    MichaelNest: MichaelNestInstance;
 
     /**
      * Ractive instance for nest result display

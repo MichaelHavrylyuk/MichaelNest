@@ -1,17 +1,12 @@
 {
-  "name": "deepnest",
+  "name": "michaelnest",
+  "productName": "MichaelNest",
   "version": "1.6.0-beta.1",
   "description": "Deep nesting for Laser and CNC",
   "private": true,
   "main": "main.js",
   "types": "index.d.ts",
   "license": "MIT",
-  "funding": [
-    {
-      "type": "patreon",
-      "url": "https://patreon.com/deepnest_next?utm_medium=clipboard_copy&utm_source=copyLink&utm_campaign=creatorshare_fan&utm_content=join_link"
-    }
-  ],
   "scripts": {
     "start": "electron .",
     "printenv": "cross-replace node -e \"console.log(process.env)\"",
@@ -41,7 +36,7 @@
       "git add"
     ]
   },
-  "repository": "https://github.com/deepnest-next/deepnest",
+  "repository": "https://github.com/MichaelHavrylyuk/MichaelNest",
   "keywords": [
     "Electron",
     "Nesting",
@@ -69,8 +64,7 @@
     "@electron/remote": "2.1.3",
     "axios": "1.21.1",
     "form-data": "4.0.6",
-    "graceful-fs": "4.2.11",
-    "marked": "17.0.1"
+    "graceful-fs": "4.2.11"
   },
   "files": [
     "main.js",
@@ -82,14 +76,14 @@
     "icon.ico"
   ],
   "build": {
-    "appId": "net.deepnest.app",
-    "executableName": "deepnest",
-    "copyright": "2026 deepnest-next Community",
+    "appId": "com.michaelhavrylyuk.michaelnest",
+    "executableName": "michaelnest",
+    "copyright": "2026 MichaelNest contributors",
     "nodeGypRebuild": false,
     "files": [
       "**/*",
       "build/**/*.js",
-      "!**/deepnest-v*",
+      "!**/michaelnest-v*",
       "!**/out",
       "!graphify-out",
       "!**/playwright-*",
@@ -117,7 +111,8 @@
     },
     "win": {
       "target": [
-        "zip"
+        "zip",
+        "portable"
       ],
       "icon": "icon.ico",
       "artifactName": "${name}-v${version}-win32-${arch}.${ext}",
@@ -162,7 +157,7 @@
       ],
       "icon": "icons",
       "category": "Graphics",
-      "maintainer": "deepnest-next Community <github@josef-froehle.de>",
+      "maintainer": "MichaelNest <MichaelHavrylyuk@users.noreply.github.com>",
       "artifactName": "${name}-v${version}-linux-${arch}.${ext}"
     }
   },

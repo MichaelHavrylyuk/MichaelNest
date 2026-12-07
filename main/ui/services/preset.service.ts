@@ -23,7 +23,7 @@ const LEGACY_CONVERSION_SERVERS = [
 /**
  * Preset Service class
  * Handles preset operations via IPC communication with the main process
- * Follows the pattern from main/deepnest.js ES6 class structure
+ * Follows the pattern from main/michaelnest.js ES6 class structure
  */
 export class PresetService {
   /** IPC renderer for communicating with main process */
@@ -45,7 +45,7 @@ export class PresetService {
 
   /**
    * Migrate legacy conversion server URLs to the current server
-   * This handles presets that were saved with old deepnest.io URLs
+   * This handles presets that were saved with old MichaelNest.io URLs
    * @param configString - JSON string of config to migrate
    * @returns Migrated config string
    */

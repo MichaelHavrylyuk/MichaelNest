@@ -9,7 +9,6 @@ import {
   getElement,
   addClass,
   removeClass,
-  toggleClass,
   hasClass,
 } from "../utils/dom-utils.js";
 
@@ -97,10 +96,12 @@ export class NavigationService {
    * Should be called early in the page lifecycle
    */
   initializeDarkMode(): void {
-    const darkMode = localStorage.getItem(STORAGE_KEYS.DARK_MODE) === "true";
-    if (darkMode) {
-      addClass(document.body, CSS_CLASSES.DARK_MODE);
-    }
+    this.applyTheme(localStorage.getItem(STORAGE_KEYS.DARK_MODE) !== "false");
+  }
+
+  private applyTheme(dark: boolean): void {
+    document.documentElement.classList.toggle(CSS_CLASSES.DARK_MODE, dark);
+    require("electron").ipcRenderer.send("set-theme", dark ? "dark" : "light");
   }
 
   /**
@@ -108,7 +109,7 @@ export class NavigationService {
    * @returns True if dark mode is active
    */
   isDarkMode(): boolean {
-    return hasClass(document.body, CSS_CLASSES.DARK_MODE);
+    return hasClass(document.documentElement, CSS_CLASSES.DARK_MODE);
   }
 
   /**
@@ -116,18 +117,15 @@ export class NavigationService {
    * Persists the preference to local storage
    */
   toggleDarkMode(): void {
-    toggleClass(document.body, CSS_CLASSES.DARK_MODE);
-    localStorage.setItem(
-      STORAGE_KEYS.DARK_MODE,
-      hasClass(document.body, CSS_CLASSES.DARK_MODE).toString()
-    );
+    if (this.isDarkMode()) this.disableDarkMode();
+    else this.enableDarkMode();
   }
 
   /**
    * Enable dark mode explicitly
    */
   enableDarkMode(): void {
-    addClass(document.body, CSS_CLASSES.DARK_MODE);
+    this.applyTheme(true);
     localStorage.setItem(STORAGE_KEYS.DARK_MODE, "true");
   }
 
@@ -135,7 +133,7 @@ export class NavigationService {
    * Disable dark mode explicitly
    */
   disableDarkMode(): void {
-    removeClass(document.body, CSS_CLASSES.DARK_MODE);
+    this.applyTheme(false);
     localStorage.setItem(STORAGE_KEYS.DARK_MODE, "false");
   }
 

@@ -26,10 +26,10 @@ const file = path.resolve(
 async function launch(
   settings: Record<string, unknown> = {},
 ): Promise<{ app: ElectronApplication; win: Page }> {
-  const userData = await mkdtemp(path.join(tmpdir(), "deepnest-test-"));
+  const userData = await mkdtemp(path.join(tmpdir(), "MichaelNest-test-"));
   await writeFile(
     path.join(userData, "settings.json"),
-    JSON.stringify({ showNotifications: false, ...settings }),
+    JSON.stringify(settings),
   );
   const app = await electron.launch({
     args: ["main.js", `--user-data-dir=${userData}`],
@@ -63,7 +63,7 @@ async function nestThree(win: Page, mergeLines: boolean) {
     .locator('#config input[data-config="mergeLines"]')
     .setChecked(mergeLines);
   await expect
-    .poll(() => win.evaluate(() => window.DeepNest.config().mergeLines))
+    .poll(() => win.evaluate(() => window.MichaelNest.config().mergeLines))
     .toBe(mergeLines);
   await win.locator("#home_tab").click();
   const quantity = win
@@ -73,12 +73,12 @@ async function nestThree(win: Page, mergeLines: boolean) {
   await quantity.fill("3");
   await quantity.blur();
   await expect
-    .poll(() => win.evaluate(() => window.DeepNest.parts[0].quantity))
+    .poll(() => win.evaluate(() => window.MichaelNest.parts[0].quantity))
     .toBe(3);
 
   // In mm (the app stores 72 units per inch).
   const { width, height } = await win.evaluate(
-    () => window.DeepNest.parts[0].bounds,
+    () => window.MichaelNest.parts[0].bounds,
   );
   await win.click("id=addsheet");
   await win.fill("id=sheetwidth", String(Math.ceil((width * 1.2 * 25.4) / 72)));
@@ -137,7 +137,7 @@ for (const mergeLines of [true, false]) {
   });
 }
 
-// DXF goes through the conversion server, which converts the SVG deepnest sends it.
+// DXF goes through the conversion server, which converts the SVG MichaelNest sends it.
 // A mock server records that SVG; it must carry the same 240 corner arcs.
 test("DXF export sends rounded rect corners to the converter", async ({}, testInfo) => {
   test.setTimeout(120_000);
@@ -265,7 +265,7 @@ test("Imported rounded rect holes keep their rounded geometry", async () => {
     await importPart(app, win);
     const holes = await win.evaluate(() => {
       const tree = (
-        window.DeepNest.parts[0] as unknown as {
+        window.MichaelNest.parts[0] as unknown as {
           polygontree: { children?: { x: number; y: number }[][] };
         }
       ).polygontree;

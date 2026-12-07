@@ -1,5 +1,5 @@
 /**
- * Unit and scale conversion utilities for DeepNest
+ * Unit and scale conversion utilities for MichaelNest
  * Provides helpers for converting between SVG units, real-world units (inches/mm),
  * and handling scale factor transformations.
  *

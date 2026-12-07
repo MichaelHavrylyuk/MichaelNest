@@ -1,10 +1,10 @@
-/* Run from the Deepnest repository root after npm install: node tests/hpgl.cjs */
+/* Run from the MichaelNest repository root after npm install: node tests/hpgl.cjs */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const root = process.env.DEEPNEST_REPO || process.cwd();
-const deps = process.env.DEEPNEST_DEPS || root;
+const root = process.env.MICHAELNEST_REPO || process.cwd();
+const deps = process.env.MICHAELNEST_DEPS || root;
 const ts = require(path.join(deps, 'node_modules/typescript'));
 
 const src = fs.readFileSync(path.join(root, 'main/ui/utils/hpgl.ts'), 'utf8');
